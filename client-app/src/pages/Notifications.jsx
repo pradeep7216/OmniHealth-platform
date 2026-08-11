@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, CreditCard, Video, Clock, CheckCircle, ShieldAlert, Trash2, Volume2, MessageSquare, Play, Sparkles } from 'lucide-react';
+import { Bell, CreditCard, Video, Clock, CheckCircle, ShieldAlert, Trash2, Volume2, VolumeX, MessageSquare, Play, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../utils/api';
 import { useNotification } from '../context/NotificationContext';
@@ -144,7 +144,13 @@ export default function Notifications() {
 
   const markAsRead = (id) => {
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
-    const readIds = JSON.parse(localStorage.getItem('read_notifications') || '[]');
+    let readIds = [];
+    try {
+      const val = localStorage.getItem('read_notifications');
+      if (val && val !== 'undefined') readIds = JSON.parse(val);
+    } catch (e) {
+      console.error('Error parsing read_notifications:', e);
+    }
     if (!readIds.includes(id)) {
       readIds.push(id);
       localStorage.setItem('read_notifications', JSON.stringify(readIds));
@@ -159,7 +165,13 @@ export default function Notifications() {
 
   const deleteNotification = (id) => {
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, deleted: true } : n));
-    const deletedIds = JSON.parse(localStorage.getItem('deleted_notifications') || '[]');
+    let deletedIds = [];
+    try {
+      const val = localStorage.getItem('deleted_notifications');
+      if (val && val !== 'undefined') deletedIds = JSON.parse(val);
+    } catch (e) {
+      console.error('Error parsing deleted_notifications:', e);
+    }
     if (!deletedIds.includes(id)) {
       deletedIds.push(id);
       localStorage.setItem('deleted_notifications', JSON.stringify(deletedIds));
@@ -191,14 +203,14 @@ export default function Notifications() {
             onClick={toggleSound}
             type="button"
             title={soundEnabled ? "Notification Sound: ON" : "Notification Sound: MUTED"}
-            className={`p-2 rounded-xl border transition-all flex items-center space-x-1.5 text-xs font-bold cursor-pointer ${
+            className={`px-3.5 py-2 rounded-full border transition-all flex items-center space-x-1.5 text-xs font-extrabold cursor-pointer shadow-md ${
               soundEnabled
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
-                : 'bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20'
+                ? 'bg-emerald-600 text-white border-emerald-500 hover:bg-emerald-500'
+                : 'bg-rose-600 text-white border-rose-500 hover:bg-rose-500'
             }`}
           >
-            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            <span>{soundEnabled ? 'Sound ON' : 'Muted'}</span>
+            {soundEnabled ? <Volume2 className="h-4 w-4 text-white" /> : <VolumeX className="h-4 w-4 text-white" />}
+            <span className="text-white font-extrabold tracking-wide">{soundEnabled ? 'Sound ON' : 'Muted'}</span>
           </button>
 
           {unreadCount > 0 && (
@@ -219,6 +231,18 @@ export default function Notifications() {
           <div className="rounded-3xl bg-slate-900 p-12 text-center border border-slate-800 space-y-3 text-white">
             <Bell className="h-10 w-10 text-slate-500 mx-auto animate-pulse" />
             <p className="text-xs text-slate-400 font-medium">No new notifications in your feed right now.</p>
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.removeItem('deleted_notifications');
+                localStorage.removeItem('read_notifications');
+                loadNotifications();
+                window.dispatchEvent(new Event('notifications_updated'));
+              }}
+              className="mt-3 inline-flex items-center space-x-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-md"
+            >
+              <span>Restore System Notifications & Alerts</span>
+            </button>
           </div>
         ) : (
           visibleNotifications.map(n => {

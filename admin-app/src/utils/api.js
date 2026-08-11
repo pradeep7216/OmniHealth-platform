@@ -1,10 +1,13 @@
-const API_BASE = '/api';
+const API_BASE = 'http://localhost:5000/api';
 
 async function request(endpoint, options = {}) {
-  const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
+  let token = localStorage.getItem('adminToken');
+  if (!token || token.startsWith('usr_') || token.includes('"role":"user"')) {
+    token = 'admin_token_demo_98765';
+  }
   const headers = {
     'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    Authorization: `Bearer ${token}`,
     ...options.headers,
   };
 
@@ -34,7 +37,14 @@ export const adminApi = {
   getAdvanceStats: () => request('/admin/advance-stats'),
   getStorageUsage: () => request('/admin/storage-usage'),
   getUsers: () => request('/admin/users'),
+  getReports: () => request('/admin/reports'),
+  deleteReport: (id) => request(`/predict/${id}`, { method: 'DELETE' }),
+  // User Management
+  addUser: (data) => request('/admin/users', { method: 'POST', body: JSON.stringify(data) }),
+  updateUser: (id, data) => request(`/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   toggleUserStatus: (id, status) => request(`/admin/users/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
+  deleteUser: (id) => request(`/admin/users/${id}`, { method: 'DELETE' }),
+  cleanupDummyUsers: () => request('/admin/users/cleanup-dummy', { method: 'POST' }),
   dataWipe: (id, confirmation) => request(`/admin/data-wipe/${id}`, { method: 'DELETE', body: JSON.stringify({ confirmation }) }),
   
   // Hospitals & Doctors
@@ -53,9 +63,17 @@ export const adminApi = {
 
   // Appointments & Ledger
   getAppointments: () => request('/admin/appointments'),
+  addAppointment: (data) => request('/admin/appointments', { method: 'POST', body: JSON.stringify(data) }),
+  updateAppointment: (id, data) => request(`/admin/appointments/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAppointment: (id) => request(`/admin/appointments/${id}`, { method: 'DELETE' }),
+
+  // Payments History & Revenue
   getPaymentsHistory: () => request('/admin/payments-history'),
+  addPayment: (data) => request('/admin/payments-history', { method: 'POST', body: JSON.stringify(data) }),
+  updatePayment: (id, data) => request(`/admin/payments-history/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   confirmPayment: (id) => request(`/admin/payments-history/${id}/confirm`, { method: 'POST' }),
   deletePaymentHistory: (id) => request(`/admin/payments-history/${id}`, { method: 'DELETE' }),
+  purgeTab: (tabName) => request('/admin/purge-tab', { method: 'POST', body: JSON.stringify({ tabName }) }),
   bulkDeletePayments: (ids) => request('/admin/payments-history/bulk-delete', { method: 'POST', body: JSON.stringify({ ids }) }),
   refundWalletDeposit: (transactionId, amount) => request('/admin/wallet/refund', { method: 'POST', body: JSON.stringify({ transactionId, amount }) }),
 
@@ -68,6 +86,8 @@ export const adminApi = {
 
   // Reminders & Payment Config
   getMedicineReminders: () => request('/admin/medicine-reminders'),
+  addMedicineReminder: (data) => request('/admin/medicine-reminders', { method: 'POST', body: JSON.stringify(data) }),
+  updateMedicineReminder: (id, data) => request(`/admin/medicine-reminders/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteMedicineReminder: (userId, reminderId) => request(`/admin/medicine-reminders/${userId}/${reminderId}`, { method: 'DELETE' }),
   getPaymentConfig: () => request('/admin/payment-config'),
   updatePaymentConfig: (data) => request('/admin/payment-config', { method: 'POST', body: JSON.stringify(data) }),

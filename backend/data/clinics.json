@@ -2,7 +2,11 @@
   {
     "id": "hosp-1",
     "name": "Apollo Greams Road Hospital",
-    "specialties": ["Cardiology", "Neurology", "Emergency Care"],
+    "specialties": [
+      "Cardiology",
+      "Neurology",
+      "Emergency Care"
+    ],
     "specialty": "Cardiology, Neurology, Emergency Care",
     "address": "21 Greams Lane, Off Greams Road",
     "city": "Chennai",
@@ -14,20 +18,33 @@
     "lat": 13.0601,
     "lng": 80.2514,
     "doctors": [
-      { "name": "Dr. Priyan", "specialty": "Cardiologist" },
-      { "name": "Dr. Sarah", "specialty": "Neurologist" }
+      {
+        "name": "Dr. Priyan",
+        "specialty": "Cardiologist"
+      },
+      {
+        "name": "Dr. Sarah",
+        "specialty": "Neurologist"
+      }
     ],
     "onlineFee": 450,
     "offlineFee": 600,
     "fee": 450,
     "rating": 4.9,
-    "insuranceSchemes": ["Star Health", "Ayushman Bharat", "TN CM Scheme"],
+    "insuranceSchemes": [
+      "Star Health",
+      "Ayushman Bharat",
+      "TN CM Scheme"
+    ],
     "status": "ACTIVE"
   },
   {
     "id": "hosp-2",
     "name": "Fortis Malar Hospital",
-    "specialties": ["Orthopedics", "Cardiology"],
+    "specialties": [
+      "Orthopedics",
+      "Cardiology"
+    ],
     "specialty": "Orthopedics, Cardiology",
     "address": "52, 1st Main Rd, Gandhi Nagar, Adyar",
     "city": "Chennai",
@@ -39,19 +56,29 @@
     "lat": 13.0117,
     "lng": 80.2562,
     "doctors": [
-      { "name": "Dr. Rajesh Sundaram", "specialty": "Orthopedist" }
+      {
+        "name": "Dr. Rajesh Sundaram",
+        "specialty": "Orthopedist"
+      }
     ],
     "onlineFee": 400,
     "offlineFee": 550,
     "fee": 400,
     "rating": 4.8,
-    "insuranceSchemes": ["Max Bupa", "HDFC ERGO", "CGHS"],
+    "insuranceSchemes": [
+      "Max Bupa",
+      "HDFC ERGO",
+      "CGHS"
+    ],
     "status": "ACTIVE"
   },
   {
     "id": "hosp-3",
     "name": "Manipal Hospital",
-    "specialties": ["Endocrinology", "General Medicine"],
+    "specialties": [
+      "Endocrinology",
+      "General Medicine"
+    ],
     "specialty": "Endocrinology, General Medicine",
     "address": "98, HAL Old Airport Rd, Kodihalli",
     "city": "Bengaluru",
@@ -63,19 +90,28 @@
     "lat": 12.9592,
     "lng": 77.6444,
     "doctors": [
-      { "name": "Dr. Swaminathan", "specialty": "Endocrinologist" }
+      {
+        "name": "Dr. Swaminathan",
+        "specialty": "Endocrinologist"
+      }
     ],
     "onlineFee": 500,
     "offlineFee": 650,
     "fee": 500,
     "rating": 4.7,
-    "insuranceSchemes": ["Star Health", "Care Health"],
+    "insuranceSchemes": [
+      "Star Health",
+      "Care Health"
+    ],
     "status": "ACTIVE"
   },
   {
     "id": "hosp-4",
     "name": "Aster CMI Hospital",
-    "specialties": ["Pediatrics", "General Surgery"],
+    "specialties": [
+      "Pediatrics",
+      "General Surgery"
+    ],
     "specialty": "Pediatrics, General Surgery",
     "address": "43/2, New Airport Road, Sahakara Nagar",
     "city": "Bengaluru",
@@ -87,19 +123,28 @@
     "lat": 13.0624,
     "lng": 77.5928,
     "doctors": [
-      { "name": "Dr. Ananya Rao", "specialty": "Pediatrician" }
+      {
+        "name": "Dr. Ananya Rao",
+        "specialty": "Pediatrician"
+      }
     ],
     "onlineFee": 350,
     "offlineFee": 500,
     "fee": 350,
     "rating": 4.9,
-    "insuranceSchemes": ["Ayushman Bharat", "Star Health"],
+    "insuranceSchemes": [
+      "Ayushman Bharat",
+      "Star Health"
+    ],
     "status": "ACTIVE"
   },
   {
     "id": "hosp-5",
     "name": "NIMS Speciality Hospital",
-    "specialties": ["Nephrology", "Urology"],
+    "specialties": [
+      "Nephrology",
+      "Urology"
+    ],
     "specialty": "Nephrology, Urology",
     "address": "Punjagutta",
     "city": "Hyderabad",
@@ -111,13 +156,131 @@
     "lat": 17.4225,
     "lng": 78.4533,
     "doctors": [
-      { "name": "Dr. Vikram Varma", "specialty": "Nephrologist" }
+      {
+        "name": "Dr. Vikram Varma",
+        "specialty": "Nephrologist"
+      }
     ],
     "onlineFee": 550,
     "offlineFee": 700,
     "fee": 550,
     "rating": 4.6,
-    "insuranceSchemes": ["Arogyasri", "CGHS"],
+    "insuranceSchemes": [
+      "Arogyasri",
+      "CGHS"
+    ],
+    "status": "ACTIVE"
+  },
+  {
+    "id": "hosp-6",
+    "name": "NourishWell Clinical Nutrition & Metabolic Center",
+    "specialties": [
+      "Nutritionist",
+      "Clinical Dietitian",
+      "Metabolic Health",
+      "Nutrition & Diet Guidance"
+    ],
+    "specialty": "Clinical Nutritionist & Dietitian",
+    "address": "14 Apex Health Park, Nungambakkam",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "pincode": "600034",
+    "contact": "+91 44 2833 4567",
+    "email": "consult@nourishwell.in",
+    "operatingHours": "09:00 AM - 07:00 PM",
+    "lat": 13.0627,
+    "lng": 80.2407,
+    "doctors": [
+      {
+        "name": "Dr. Kavitha Ramesh",
+        "specialty": "Clinical Nutritionist & Dietitian"
+      },
+      {
+        "name": "Dr. Arvind Swamy",
+        "specialty": "Sports & Metabolic Nutritionist"
+      }
+    ],
+    "onlineFee": 350,
+    "offlineFee": 500,
+    "fee": 350,
+    "rating": 4.9,
+    "insuranceSchemes": [
+      "Star Health",
+      "Max Bupa"
+    ],
+    "status": "ACTIVE"
+  },
+  {
+    "id": "hosp-7",
+    "name": "MindRest Psychiatry & Sleep Disorder Institute",
+    "specialties": [
+      "Psychiatrist",
+      "Sleep Specialist",
+      "Mental Wellness",
+      "Mental Wellness & Sleep"
+    ],
+    "specialty": "Psychiatrist & Sleep Specialist",
+    "address": "77 HAL Old Airport Road, Indiranagar",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "pincode": "560008",
+    "contact": "+91 80 2520 8899",
+    "email": "care@mindrest.in",
+    "operatingHours": "09:30 AM - 08:30 PM",
+    "lat": 12.9716,
+    "lng": 77.6412,
+    "doctors": [
+      {
+        "name": "Dr. Rithvik Varma",
+        "specialty": "Psychiatrist & Sleep Specialist"
+      },
+      {
+        "name": "Dr. Meera Nambiar",
+        "specialty": "Clinical Psychologist"
+      }
+    ],
+    "onlineFee": 450,
+    "offlineFee": 600,
+    "fee": 450,
+    "rating": 4.9,
+    "insuranceSchemes": [
+      "Star Health",
+      "Care Health"
+    ],
+    "status": "ACTIVE"
+  },
+  {
+    "id": "hosp-8",
+    "name": "LifeGuard Preventive Medicine & Wellness Clinic",
+    "specialties": [
+      "Preventive Medicine",
+      "General Physician",
+      "General Preventive Care"
+    ],
+    "specialty": "Preventive Medicine & General Physician",
+    "address": "22 Jubilee Hills Road No 36",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "pincode": "500033",
+    "contact": "+91 40 2355 7711",
+    "email": "contact@lifeguardprev.in",
+    "operatingHours": "08:00 AM - 08:00 PM",
+    "lat": 17.4319,
+    "lng": 78.4071,
+    "doctors": [
+      {
+        "name": "Dr. Sitaraman Iyer",
+        "specialty": "Preventive Care Specialist & General Physician"
+      }
+    ],
+    "onlineFee": 300,
+    "offlineFee": 450,
+    "fee": 300,
+    "rating": 4.8,
+    "insuranceSchemes": [
+      "Ayushman Bharat",
+      "Star Health"
+    ],
     "status": "ACTIVE"
   }
 ]

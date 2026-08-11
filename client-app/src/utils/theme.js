@@ -94,9 +94,11 @@ export function applyTheme(themeKey = 'navy') {
 
   if (themeKey === 'light' || themeKey === 'clinical') {
     root.classList.add('light-theme');
+    root.classList.remove('dark');
     root.setAttribute('data-theme', 'light');
   } else {
     root.classList.remove('light-theme');
+    root.classList.add('dark');
     root.setAttribute('data-theme', 'dark');
   }
 

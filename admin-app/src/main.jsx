@@ -11,7 +11,13 @@ window.addEventListener('error', (event) => {
       stack: (event.error && event.error.stack) || 'N/A',
       url: window.location.href,
       userAgent: navigator.userAgent,
-      userEmail: localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).email : 'Admin User'
+      userEmail: (() => {
+        try {
+          const val = localStorage.getItem('user');
+          if (val && val !== 'undefined') return JSON.parse(val)?.email || 'Admin User';
+        } catch (_) {}
+        return 'Admin User';
+      })()
     };
     fetch('/api/admin/errors', {
       method: 'POST',
@@ -28,7 +34,13 @@ window.addEventListener('unhandledrejection', (event) => {
       stack: (event.reason && event.reason.stack) || 'N/A',
       url: window.location.href,
       userAgent: navigator.userAgent,
-      userEmail: localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).email : 'Admin User'
+      userEmail: (() => {
+        try {
+          const val = localStorage.getItem('user');
+          if (val && val !== 'undefined') return JSON.parse(val)?.email || 'Admin User';
+        } catch (_) {}
+        return 'Admin User';
+      })()
     };
     fetch('/api/admin/errors', {
       method: 'POST',

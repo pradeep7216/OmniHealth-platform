@@ -1,68 +1,80 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, Lock, Mail, Phone, ArrowRight, ShieldCheck, KeyRound, Clock, Eye, EyeOff, Loader2, ExternalLink, ChevronRight, X } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Heart, Phone, Eye, EyeOff, ExternalLink, Clock, Loader2 } from 'lucide-react';
 import { api } from '../utils/api';
 
 export default function Login() {
-  const navigate = useNavigate();
   const [isSignUp, setIsSignUp] = useState(false);
   const [isForgot, setIsForgot] = useState(false);
-
-  // Form states
-  const [name, setName] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpChannel, setOtpChannel] = useState('email'); // 'email' | 'sms'
+  
+  // Form Inputs
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
-
-  // OTP states
-  const [otpChannel, setOtpChannel] = useState('email');
   const [otpCode, setOtpCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
-  const [etherealUrl, setEtherealUrl] = useState('');
 
-  // Google OAuth Selector Modal State
-  const [showGoogleModal, setShowGoogleModal] = useState(false);
-  const [isCustomGoogle, setIsCustomGoogle] = useState(false);
-  const [googleEmailInput, setGoogleEmailInput] = useState('');
-  const [googleNameInput, setGoogleNameInput] = useState('');
-  const [googleAuthenticating, setGoogleAuthenticating] = useState(false);
-  const [authAccountName, setAuthAccountName] = useState('');
-
+  // States & Feedback
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [etherealUrl, setEtherealUrl] = useState('');
+  const [cooldown, setCooldown] = useState(0);
+  const [accountNotFound, setAccountNotFound] = useState(false);
 
-  // Cooldown countdown timer
-  useEffect(() => {
+  const navigate = useNavigate();
+
+  // Handle Resend Cooldown Timer
+  React.useEffect(() => {
     let timer;
     if (cooldown > 0) {
-      timer = setInterval(() => setCooldown(c => c - 1), 1000);
+      timer = setInterval(() => {
+        setCooldown((prev) => prev - 1);
+      }, 1000);
     }
     return () => clearInterval(timer);
   }, [cooldown]);
+
+  // Handle URL Query Params from Ethereal Email Link (Auto-fill email & OTP)
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paramEmail = params.get('email');
+    const paramOtp = params.get('otp');
+
+    if (paramEmail && paramOtp) {
+      setEmail(paramEmail);
+      setOtpCode(paramOtp);
+      setIsForgot(true);
+      setOtpSent(true);
+      setMessage(`OTP Code [ ${paramOtp} ] loaded from email link. Enter new password below to reset.`);
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setMessage('');
+    setAccountNotFound(false);
     setLoading(true);
 
     try {
       if (isSignUp) {
+        // Password strength validation
         const strengthScore = [
           password.length >= 8,
           /[A-Z]/.test(password),
           /[0-9]/.test(password),
-          /[^A-Za-z0-9]/.test(password)
+          /[@$!%*?&]/.test(password)
         ].filter(Boolean).length;
 
         if (strengthScore < 3) {
-          setError('Password is too weak. Please include 8+ chars, numbers & uppercase letters.');
+          setError('Password is too weak. Must include 8+ chars, numbers & uppercase letters.');
           setLoading(false);
           return;
         }
@@ -70,50 +82,29 @@ export default function Login() {
         const res = await api.signup(name, email, password, mobileNumber);
         localStorage.setItem('token', res.token);
         localStorage.setItem('user', JSON.stringify(res.user));
-        localStorage.setItem('showPermissionModal', 'true');
-        navigate('/dashboard');
+        navigate('/');
       } else {
         const res = await api.login(email, password);
         localStorage.setItem('token', res.token);
         localStorage.setItem('user', JSON.stringify(res.user));
-        localStorage.setItem('showPermissionModal', 'true');
-        navigate('/dashboard');
+
+        if (res.user.role === 'admin') {
+          localStorage.setItem('adminToken', res.token);
+          window.location.href = 'http://localhost:5174';
+        } else {
+          navigate('/');
+        }
       }
     } catch (err) {
-      setError(err.message || 'Authentication failed');
+      const errMsg = err.message || 'Authentication failed. Please check details.';
+      if (errMsg.toLowerCase().includes('no account found') || errMsg.toLowerCase().includes('not found')) {
+        setAccountNotFound(true);
+        setError(`No account registered with "${email}".`);
+      } else {
+        setError(errMsg);
+      }
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleGoogleLoginClick = () => {
-    setError('');
-    setMessage('');
-    setShowGoogleModal(true);
-    setIsCustomGoogle(false);
-    setGoogleEmailInput('');
-    setGoogleNameInput('');
-  };
-
-  const executeGoogleAuth = async (targetEmail, targetName, gId) => {
-    setGoogleAuthenticating(true);
-    setAuthAccountName(targetName);
-    try {
-      const generatedGId = gId || 'google_id_' + Math.random().toString(36).substring(2, 9);
-      const res = await api.googleLogin(targetEmail, targetName, generatedGId);
-      
-      setTimeout(() => {
-        localStorage.setItem('token', res.token);
-        localStorage.setItem('user', JSON.stringify(res.user));
-        localStorage.setItem('showPermissionModal', 'true');
-        setShowGoogleModal(false);
-        setGoogleAuthenticating(false);
-        navigate('/dashboard');
-      }, 700);
-    } catch (err) {
-      setGoogleAuthenticating(false);
-      setShowGoogleModal(false);
-      setError(err.message || 'Google Authentication failed');
     }
   };
 
@@ -122,6 +113,7 @@ export default function Login() {
     if (cooldown > 0 || loading) return;
     setError('');
     setMessage('');
+    setAccountNotFound(false);
     setEtherealUrl('');
     setLoading(true);
 
@@ -137,12 +129,19 @@ export default function Login() {
       setMessage(res.message);
       if (res.previewUrl) {
         setEtherealUrl(res.previewUrl);
+      } else {
+        setEtherealUrl('https://ethereal.email/messages');
       }
       setOtpSent(true);
       setCooldown(res.cooldownSeconds || 60);
-      setOtpCode(''); // Keep OTP code empty so user opens Ethereal inbox and enters code manually
     } catch (err) {
-      setError(err.message || 'Error sending OTP');
+      const errMsg = err.message || 'Error sending OTP';
+      if (errMsg.toLowerCase().includes('no account found') || errMsg.toLowerCase().includes('not found') || err.notFound) {
+        setAccountNotFound(true);
+        setError(`No user profile found for "${email || mobileNumber}".`);
+      } else {
+        setError(errMsg);
+      }
     } finally {
       setLoading(false);
     }
@@ -178,62 +177,46 @@ export default function Login() {
         setIsForgot(false);
         setOtpSent(false);
         setConfirmPassword('');
-        setNewPassword('');
         setOtpCode('');
-        setMessage('');
-      }, 2000);
+        setNewPassword('');
+        setMessage('Password reset successful. Please sign in with your new password.');
+      }, 1500);
     } catch (err) {
-      setError(err.message || 'OTP verification failed');
+      setError(err.message || 'Invalid or expired OTP');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
-      <div className="glass-panel max-w-md w-full rounded-3xl p-8 border border-slate-800 shadow-2xl relative overflow-hidden bg-slate-900">
+    <div className="min-h-[90vh] flex items-center justify-center px-4 py-12 bg-slate-50/50">
+      
+      {/* ── LIGHT MODE CLEAN CONTAINER matching Screenshot ── */}
+      <div className="max-w-md w-full bg-white border border-slate-200/80 rounded-3xl p-8 shadow-xl relative overflow-hidden text-slate-900">
         
-        {/* Top Glow Accent */}
-        <div className="absolute -top-24 -left-24 w-48 h-48 bg-medical-500/20 rounded-full blur-3xl" />
-        
-        {/* Header */}
+        {/* Top Icon Header */}
         <div className="text-center space-y-2 mb-8">
-          <div className="bg-medical-600 w-12 h-12 rounded-2xl flex items-center justify-center text-white mx-auto shadow-lg shadow-medical-500/30">
+          <div className="bg-[#0284c7] w-12 h-12 rounded-2xl flex items-center justify-center text-white mx-auto shadow-md shadow-sky-500/20">
             <Heart className="h-6 w-6 fill-current text-red-500 animate-pulse-subtle" />
           </div>
-          <h1 className="text-xl font-extrabold text-white tracking-wide">
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
             {isForgot ? 'Reset Password' : isSignUp ? 'Create Patient Account' : 'Clinical Health Portal'}
           </h1>
-          <p className="text-xs text-slate-300 font-semibold">
+          <p className="text-xs text-slate-500 font-semibold">
             Smart Health Predictor & Biometric Diagnostics
           </p>
         </div>
 
-        {error && (
-          <div className="mb-6 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-bold text-center">
-            {error}
+        {message && (
+          <div className="mb-6 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold text-center">
+            {message}
           </div>
         )}
 
-        {message && (
-          <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold text-center space-y-2">
-            <p>{message}</p>
-            {etherealUrl && (
-              <a
-                href={etherealUrl}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => {
-                  setMessage('');
-                  setEtherealUrl('');
-                }}
-                className="inline-flex items-center justify-center space-x-1.5 bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg text-[11px] font-bold shadow transition-colors w-full"
-              >
-                <Mail className="h-3.5 w-3.5" />
-                <span>📬 View Ethereal Email Inbox</span>
-                <ExternalLink className="h-3 w-3 ml-0.5" />
-              </a>
-            )}
+        {/* Standard Error Display (outside forget password new user flow) */}
+        {error && (!isForgot || !accountNotFound) && (
+          <div className="mb-6 p-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 text-xs font-bold text-center">
+            {error}
           </div>
         )}
 
@@ -241,12 +224,37 @@ export default function Login() {
         {isForgot ? (
           !otpSent ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
-              <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs mb-2">
+              
+              {/* Account Not Found Banner - ONLY shown in Forget Password for new users */}
+              {accountNotFound && error && (
+                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold text-center space-y-2 mb-3">
+                  <p className="text-red-600 font-bold">{error}</p>
+                  <div className="pt-2.5 border-t border-amber-200/70 space-y-2">
+                    <p className="text-slate-700 text-xs font-medium">
+                      This email is not registered yet. Would you like to create a new account?
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsForgot(false);
+                        setIsSignUp(true);
+                        setError('');
+                        setAccountNotFound(false);
+                      }}
+                      className="w-full bg-[#0284c7] hover:bg-[#0369a1] text-white py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center space-x-1.5 cursor-pointer"
+                    >
+                      <span>Sign up for new account</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+              <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs mb-3">
                 <button
                   type="button"
                   onClick={() => setOtpChannel('email')}
-                  className={`flex-1 py-1.5 rounded-lg font-bold transition-all ${
-                    otpChannel === 'email' ? 'bg-medical-600 text-white' : 'text-slate-300'
+                  className={`flex-1 py-2 rounded-xl font-bold transition-all ${
+                    otpChannel === 'email' ? 'bg-[#0284c7] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Email OTP
@@ -254,8 +262,8 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setOtpChannel('sms')}
-                  className={`flex-1 py-1.5 rounded-lg font-bold transition-all ${
-                    otpChannel === 'sms' ? 'bg-medical-600 text-white' : 'text-slate-300'
+                  className={`flex-1 py-2 rounded-xl font-bold transition-all ${
+                    otpChannel === 'sms' ? 'bg-[#0284c7] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Mobile SMS OTP
@@ -264,31 +272,43 @@ export default function Login() {
 
               {otpChannel === 'email' ? (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-200 block">Registered Email Address</label>
+                  <label className="text-xs font-bold text-slate-700 block">Registered Email Address</label>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-600" />
+                    <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
                     <input
                       type="email"
                       required
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (accountNotFound) {
+                          setAccountNotFound(false);
+                          setError('');
+                        }
+                      }}
                       placeholder="user@health.com"
-                      className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 font-semibold outline-none focus:border-medical-500 focus:ring-2 focus:ring-medical-500/20 placeholder:text-slate-500"
+                      className="w-full bg-[#f1f5f9] border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-xs text-slate-900 font-semibold outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 placeholder:text-slate-400"
                     />
                   </div>
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-200 block">Registered Mobile Number</label>
+                  <label className="text-xs font-bold text-slate-700 block">Registered Mobile Number</label>
                   <div className="relative">
-                    <Phone className="absolute left-3.5 top-3 h-4 w-4 text-slate-600" />
+                    <Phone className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
                     <input
                       type="tel"
                       required
                       value={mobileNumber}
-                      onChange={(e) => setMobileNumber(e.target.value)}
+                      onChange={(e) => {
+                        setMobileNumber(e.target.value);
+                        if (accountNotFound) {
+                          setAccountNotFound(false);
+                          setError('');
+                        }
+                      }}
                       placeholder="9876543210"
-                      className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 font-semibold outline-none focus:border-medical-500 focus:ring-2 focus:ring-medical-500/20 placeholder:text-slate-500"
+                      className="w-full bg-[#f1f5f9] border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-xs text-slate-900 font-semibold outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 placeholder:text-slate-400"
                     />
                   </div>
                 </div>
@@ -297,7 +317,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading || cooldown > 0}
-                className="w-full bg-medical-600 hover:bg-medical-500 disabled:opacity-60 text-white py-3 rounded-xl text-xs font-bold shadow-lg transition-all flex items-center justify-center space-x-2"
+                className="w-full bg-[#0284c7] hover:bg-[#0369a1] disabled:opacity-60 text-white py-3.5 rounded-2xl text-xs font-bold shadow-lg shadow-sky-500/20 transition-all flex items-center justify-center space-x-2 cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -306,7 +326,7 @@ export default function Login() {
                   </>
                 ) : cooldown > 0 ? (
                   <>
-                    <Clock className="h-4 w-4 animate-pulse text-amber-400" />
+                    <Clock className="h-4 w-4 animate-pulse text-amber-300" />
                     <span>Wait {cooldown}s before resend</span>
                   </>
                 ) : (
@@ -317,52 +337,64 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setIsForgot(false)}
-                className="w-full text-xs text-slate-300 hover:text-white font-bold pt-2 block text-center"
+                className="w-full text-xs text-slate-600 hover:text-slate-900 font-bold pt-2 block text-center cursor-pointer"
               >
                 Back to Sign In
               </button>
             </form>
           ) : (
+            /* RESET PASSWORD FORM (Matching exact Light UI from Screenshot) */
             <form onSubmit={handleVerifyOtp} className="space-y-4">
+              
+              {/* Ethereal Mail Inbox Link */}
+              <a
+                href={etherealUrl || 'https://ethereal.email/messages'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-3 rounded-2xl text-xs font-bold shadow-md shadow-emerald-500/20 transition-all w-full cursor-pointer mb-2 active:scale-95"
+              >
+                <Mail className="h-4 w-4" />
+                <span>📬 Open Ethereal Email Inbox (View Sent Email)</span>
+                <ExternalLink className="h-3.5 w-3.5 ml-1" />
+              </a>
+
+              {/* 6-Digit OTP Code Input */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-200 block">6-Digit OTP Code</label>
+                <label className="text-xs font-bold text-slate-700 block">6-Digit OTP Code</label>
                 <input
                   type="text"
                   required
                   maxLength={6}
                   value={otpCode}
-                  onChange={(e) => {
-                    setOtpCode(e.target.value);
-                    if (message || etherealUrl) {
-                      setMessage('');
-                      setEtherealUrl('');
-                    }
-                  }}
-                  placeholder="123456"
-                  className="w-full bg-white border border-slate-300 rounded-xl text-center font-mono tracking-widest py-2.5 text-sm text-slate-900 font-bold outline-none focus:border-medical-500 placeholder:text-slate-500"
+                  onChange={(e) => setOtpCode(e.target.value)}
+                  placeholder="Enter OTP..."
+                  className="w-full bg-[#edf4ff] border border-sky-100 rounded-2xl py-3 px-4 text-center font-mono text-sm font-extrabold tracking-widest text-slate-900 outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 placeholder:text-slate-400 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal"
                 />
               </div>
 
+              {/* New Password Input */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-200 block">New Password</label>
+                <label className="text-xs font-bold text-slate-700 block">New Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-600" />
+                  <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
                   <input
                     type={showNewPassword ? "text" : "password"}
                     required
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Enter new password..."
-                    className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-10 py-2.5 text-xs text-slate-900 font-semibold outline-none focus:border-medical-500 placeholder:text-slate-500"
+                    className="w-full bg-[#edf4ff] border border-sky-100 rounded-2xl pl-10 pr-10 py-3 text-xs text-slate-900 font-semibold outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 placeholder:text-slate-400"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 transition-colors"
+                    className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
                   >
                     {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+
+                {/* Password Strength Meter */}
                 {newPassword.length > 0 && (() => {
                   const strengthScore = [
                     newPassword.length >= 8,
@@ -372,42 +404,41 @@ export default function Login() {
                   ].filter(Boolean).length;
 
                   const getStrengthLabel = (score) => {
-                    if (score === 0) return { label: 'Empty', color: 'bg-slate-700', text: 'text-slate-400' };
-                    if (score === 1) return { label: 'Weak', color: 'bg-red-500', text: 'text-red-400' };
-                    if (score === 2) return { label: 'Fair', color: 'bg-amber-500', text: 'text-amber-500' };
-                    if (score === 3) return { label: 'Good', color: 'bg-blue-500', text: 'text-blue-400' };
-                    return { label: 'Strong', color: 'bg-emerald-500', text: 'text-emerald-500' };
+                    if (score <= 1) return { label: 'WEAK', color: 'bg-red-500', text: 'text-red-500' };
+                    if (score === 2) return { label: 'FAIR', color: 'bg-amber-500', text: 'text-amber-500' };
+                    if (score === 3) return { label: 'GOOD', color: 'bg-[#0284c7]', text: 'text-[#0284c7]' };
+                    return { label: 'STRONG', color: 'bg-emerald-500', text: 'text-emerald-600' };
                   };
                   const labelInfo = getStrengthLabel(strengthScore);
 
                   return (
                     <div className="space-y-2 pt-2">
-                      <div className="flex items-center justify-between text-[10px] font-bold">
-                        <span className="text-slate-400">Password Strength:</span>
-                        <span className={`${labelInfo.text} font-extrabold uppercase`}>{labelInfo.label}</span>
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span className="text-slate-500">Password Strength:</span>
+                        <span className={`${labelInfo.text} font-black tracking-wider`}>{labelInfo.label}</span>
                       </div>
-                      <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                         <div
                           className={`h-full transition-all duration-300 ${labelInfo.color}`}
                           style={{ width: `${(strengthScore / 4) * 100}%` }}
                         />
                       </div>
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[9px] font-semibold text-slate-400">
+                      <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] font-semibold">
                         <div className="flex items-center space-x-1">
-                          <span className={newPassword.length >= 8 ? "text-emerald-500" : "text-slate-600"}>✓</span>
-                          <span>Min 8 characters</span>
+                          <span className={newPassword.length >= 8 ? "text-emerald-500 font-black" : "text-slate-400"}>✓</span>
+                          <span className={newPassword.length >= 8 ? "text-slate-700" : "text-slate-400"}>Min 8 characters</span>
                         </div>
                         <div className="flex items-center space-x-1">
-                          <span className={/[A-Z]/.test(newPassword) ? "text-emerald-500" : "text-slate-600"}>✓</span>
-                          <span>One uppercase</span>
+                          <span className={/[A-Z]/.test(newPassword) ? "text-emerald-500 font-black" : "text-slate-400"}>✓</span>
+                          <span className={/[A-Z]/.test(newPassword) ? "text-slate-700" : "text-slate-400"}>One uppercase</span>
                         </div>
                         <div className="flex items-center space-x-1">
-                          <span className={/[0-9]/.test(newPassword) ? "text-emerald-500" : "text-slate-600"}>✓</span>
-                          <span>One number</span>
+                          <span className={/[0-9]/.test(newPassword) ? "text-emerald-500 font-black" : "text-slate-400"}>✓</span>
+                          <span className={/[0-9]/.test(newPassword) ? "text-slate-700" : "text-slate-400"}>One number</span>
                         </div>
                         <div className="flex items-center space-x-1">
-                          <span className={/[@$!%*?&]/.test(newPassword) ? "text-emerald-500" : "text-slate-600"}>✓</span>
-                          <span>One special char</span>
+                          <span className={/[@$!%*?&]/.test(newPassword) ? "text-emerald-500 font-black" : "text-slate-400"}>✓</span>
+                          <span className={/[@$!%*?&]/.test(newPassword) ? "text-slate-700" : "text-slate-400"}>One special char</span>
                         </div>
                       </div>
                     </div>
@@ -415,22 +446,23 @@ export default function Login() {
                 })()}
               </div>
 
+              {/* Confirm New Password Input */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-200 block">Confirm New Password</label>
+                <label className="text-xs font-bold text-slate-700 block">Confirm New Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-600" />
+                  <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Confirm new password..."
-                    className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-10 py-2.5 text-xs text-slate-900 font-semibold outline-none focus:border-medical-500 placeholder:text-slate-500"
+                    className="w-full bg-white border border-slate-200 rounded-2xl pl-10 pr-10 py-3 text-xs text-slate-900 font-semibold outline-none focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 placeholder:text-slate-400"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 transition-colors"
+                    className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
                   >
                     {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -440,7 +472,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-medical-600 hover:bg-medical-500 text-white py-3 rounded-xl text-xs font-bold shadow-lg transition-all"
+                className="w-full bg-[#0284c7] hover:bg-[#0369a1] text-white py-3.5 rounded-2xl text-xs font-bold shadow-lg shadow-sky-500/20 transition-all cursor-pointer"
               >
                 Verify & Reset Password
               </button>
@@ -451,72 +483,72 @@ export default function Login() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignUp && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-200 block">Full Name</label>
+                <label className="text-xs font-bold text-slate-700 block">Full Name</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="John Doe"
-                  className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 font-semibold outline-none focus:border-medical-500 focus:ring-2 focus:ring-medical-500/20 placeholder:text-slate-500"
+                  className="w-full bg-[#f1f5f9] border border-slate-200 rounded-2xl px-4 py-3 text-xs text-slate-900 font-semibold outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 placeholder:text-slate-400"
                 />
               </div>
             )}
 
             {isSignUp && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-200 block">Mobile Number (SMS Notifications)</label>
+                <label className="text-xs font-bold text-slate-700 block">Mobile Number (SMS Notifications)</label>
                 <div className="relative">
-                  <Phone className="absolute left-3.5 top-3 h-4 w-4 text-slate-600" />
+                  <Phone className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
                   <input
                     type="tel"
                     required
                     value={mobileNumber}
                     onChange={(e) => setMobileNumber(e.target.value)}
                     placeholder="9876543210"
-                    className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 font-semibold outline-none focus:border-medical-500 focus:ring-2 focus:ring-medical-500/20 placeholder:text-slate-500"
+                    className="w-full bg-[#f1f5f9] border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-xs text-slate-900 font-semibold outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 placeholder:text-slate-400"
                   />
                 </div>
               </div>
             )}
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-200 block">Email Address</label>
+              <label className="text-xs font-bold text-slate-700 block">Email Address</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-600" />
+                <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="user@health.com"
-                  className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 font-semibold outline-none focus:border-medical-500 focus:ring-2 focus:ring-medical-500/20 placeholder:text-slate-500"
+                  className="w-full bg-[#f1f5f9] border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-xs text-slate-900 font-semibold outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 placeholder:text-slate-400"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <label className="text-xs font-bold text-slate-200 block">Password</label>
+                <label className="text-xs font-bold text-slate-700 block">Password</label>
                 {!isSignUp && (
                   <button
                     type="button"
                     onClick={() => setIsForgot(true)}
-                    className="text-[11px] text-sky-400 hover:underline font-bold"
+                    className="text-[11px] text-[#0284c7] hover:underline font-bold cursor-pointer"
                   >
                     Forgot Password?
                   </button>
                 )}
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-600" />
+                <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 font-semibold outline-none focus:border-medical-500 focus:ring-2 focus:ring-medical-500/20 placeholder:text-slate-500"
+                  className="w-full bg-[#f1f5f9] border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-xs text-slate-900 font-semibold outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 placeholder:text-slate-400"
                 />
               </div>
               {isSignUp && password.length > 0 && (() => {
@@ -528,41 +560,40 @@ export default function Login() {
                 ].filter(Boolean).length;
 
                 const getStrengthLabel = (score) => {
-                  if (score === 0) return { label: 'Empty', color: 'bg-slate-700', text: 'text-slate-400' };
-                  if (score === 1) return { label: 'Weak', color: 'bg-red-500', text: 'text-red-400' };
+                  if (score <= 1) return { label: 'Weak', color: 'bg-red-500', text: 'text-red-500' };
                   if (score === 2) return { label: 'Fair', color: 'bg-amber-500', text: 'text-amber-500' };
-                  if (score === 3) return { label: 'Good', color: 'bg-blue-500', text: 'text-blue-400' };
-                  return { label: 'Strong', color: 'bg-emerald-500', text: 'text-emerald-500' };
+                  if (score === 3) return { label: 'Good', color: 'bg-[#0284c7]', text: 'text-[#0284c7]' };
+                  return { label: 'Strong', color: 'bg-emerald-500', text: 'text-emerald-600' };
                 };
                 const labelInfo = getStrengthLabel(strengthScore);
 
                 return (
                   <div className="space-y-2 pt-2">
-                    <div className="flex items-center justify-between text-[10px] font-bold">
-                      <span className="text-slate-400">Password Strength:</span>
-                      <span className={`${labelInfo.text} font-extrabold uppercase`}>{labelInfo.label}</span>
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-slate-500">Password Strength:</span>
+                      <span className={`${labelInfo.text} font-black uppercase`}>{labelInfo.label}</span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                       <div
                         className={`h-full transition-all duration-300 ${labelInfo.color}`}
                         style={{ width: `${(strengthScore / 4) * 100}%` }}
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[9px] font-semibold text-slate-400">
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] font-semibold text-slate-500">
                       <div className="flex items-center space-x-1">
-                        <span className={password.length >= 8 ? "text-emerald-500" : "text-slate-600"}>✓</span>
+                        <span className={password.length >= 8 ? "text-emerald-500 font-bold" : "text-slate-400"}>✓</span>
                         <span>Min 8 characters</span>
                       </div>
                       <div className="flex items-center space-x-1">
-                        <span className={/[A-Z]/.test(password) ? "text-emerald-500" : "text-slate-600"}>✓</span>
+                        <span className={/[A-Z]/.test(password) ? "text-emerald-500 font-bold" : "text-slate-400"}>✓</span>
                         <span>One uppercase</span>
                       </div>
                       <div className="flex items-center space-x-1">
-                        <span className={/[0-9]/.test(password) ? "text-emerald-500" : "text-slate-600"}>✓</span>
+                        <span className={/[0-9]/.test(password) ? "text-emerald-500 font-bold" : "text-slate-400"}>✓</span>
                         <span>One number</span>
                       </div>
                       <div className="flex items-center space-x-1">
-                        <span className={/[@$!%*?&]/.test(password) ? "text-emerald-500" : "text-slate-600"}>✓</span>
+                        <span className={/[@$!%*?&]/.test(password) ? "text-emerald-500 font-bold" : "text-slate-400"}>✓</span>
                         <span>One special char</span>
                       </div>
                     </div>
@@ -574,194 +605,27 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-medical-600 hover:bg-medical-500 text-white py-3 rounded-xl text-xs font-bold shadow-lg transition-all flex items-center justify-center space-x-2"
+              className="w-full bg-[#0284c7] hover:bg-[#0369a1] text-white py-3.5 rounded-2xl text-xs font-bold shadow-lg shadow-sky-500/20 transition-all flex items-center justify-center space-x-2 cursor-pointer"
             >
               <span>{isSignUp ? 'Create Account' : 'Sign In'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
-
-            {/* Official Google Branding Sign In Button */}
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={handleGoogleLoginClick}
-                className="w-full bg-white text-slate-900 hover:bg-slate-100 border border-slate-300 py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center space-x-3 transition-colors shadow"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-                </svg>
-                <span className="text-slate-900 font-bold">Sign in with Google</span>
-              </button>
-            </div>
           </form>
         )}
 
         {/* Bottom Switch */}
-        <div className="mt-6 border-t border-slate-800 pt-4 text-center">
+        <div className="mt-6 border-t border-slate-200/80 pt-5 text-center">
           <button
             onClick={() => {
               setIsSignUp(!isSignUp);
               setIsForgot(false);
             }}
-            className="text-xs text-slate-300 hover:text-white font-bold"
+            className="text-xs text-slate-700 hover:text-slate-900 font-bold cursor-pointer transition-colors"
           >
             {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign up"}
           </button>
         </div>
       </div>
-
-      {/* Realistic Google OAuth Account Picker Modal */}
-      {showGoogleModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 text-white relative">
-            
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div className="flex items-center space-x-2">
-                <svg className="h-5 w-5" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-                </svg>
-                <span className="text-xs font-bold text-slate-200">Sign in with Google</span>
-              </div>
-              <button
-                onClick={() => !googleAuthenticating && setShowGoogleModal(false)}
-                className="text-slate-400 hover:text-white p-1"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {googleAuthenticating ? (
-              <div className="py-8 text-center space-y-4">
-                <div className="w-10 h-10 border-4 border-sky-500 border-t-transparent rounded-full animate-spin mx-auto" />
-                <div className="space-y-1">
-                  <p className="text-sm font-bold text-white">Signing in as {authAccountName}...</p>
-                  <p className="text-xs text-slate-400">Authenticating with Google OAuth 2.0</p>
-                </div>
-              </div>
-            ) : isCustomGoogle ? (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!googleEmailInput.trim() || !googleNameInput.trim()) return;
-                  executeGoogleAuth(googleEmailInput, googleNameInput);
-                }}
-                className="space-y-3 pt-1"
-              >
-                <p className="text-xs font-bold text-slate-300">Enter your Google Account details:</p>
-                
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-400">Google Full Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={googleNameInput}
-                    onChange={(e) => setGoogleNameInput(e.target.value)}
-                    placeholder="e.g. Alex Morgan"
-                    className="w-full bg-white text-slate-900 text-xs font-bold rounded-xl px-3 py-2 outline-none border border-slate-300"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-400">Google Email Address</label>
-                  <input
-                    type="email"
-                    required
-                    value={googleEmailInput}
-                    onChange={(e) => setGoogleEmailInput(e.target.value)}
-                    placeholder="e.g. alex.morgan@gmail.com"
-                    className="w-full bg-white text-slate-900 text-xs font-bold rounded-xl px-3 py-2 outline-none border border-slate-300"
-                  />
-                </div>
-
-                <div className="pt-2 space-y-2">
-                  <button
-                    type="submit"
-                    className="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl text-xs shadow"
-                  >
-                    Continue to Smart Health Predictor
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsCustomGoogle(false)}
-                    className="w-full bg-slate-800 text-slate-300 hover:text-white font-bold py-2 rounded-xl text-xs border border-slate-700"
-                  >
-                    Back to account list
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <div className="space-y-3 pt-1">
-                <div className="space-y-1">
-                  <h4 className="text-sm font-extrabold text-white">Choose an account</h4>
-                  <p className="text-xs text-slate-400">to continue to Smart Health Predictor</p>
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  {/* Option 1: Registered User King */}
-                  <button
-                    type="button"
-                    onClick={() => executeGoogleAuth('king12@gmail.com', 'King User', 'google_id_king12')}
-                    className="w-full bg-slate-955 hover:bg-slate-800 border border-slate-800 p-3 rounded-2xl flex items-center justify-between text-left transition-colors"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 rounded-full bg-sky-600 text-white font-extrabold flex items-center justify-center text-xs">
-                        K
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-white">King User</p>
-                        <p className="text-[10px] text-slate-400">king12@gmail.com</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="h-4 w-4 text-slate-500" />
-                  </button>
-
-                  {/* Option 2: Doctor Alex Morgan */}
-                  <button
-                    type="button"
-                    onClick={() => executeGoogleAuth('alex.morgan@gmail.com', 'Dr. Alex Morgan', 'google_id_alex')}
-                    className="w-full bg-slate-955 hover:bg-slate-800 border border-slate-800 p-3 rounded-2xl flex items-center justify-between text-left transition-colors"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center text-xs">
-                        A
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-white">Alex Morgan</p>
-                        <p className="text-[10px] text-slate-400">alex.morgan@gmail.com</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="h-4 w-4 text-slate-500" />
-                  </button>
-
-                  {/* Option 3: Custom Google Account Entry */}
-                  <button
-                    type="button"
-                    onClick={() => setIsCustomGoogle(true)}
-                    className="w-full bg-slate-900 hover:bg-slate-850 border border-dashed border-slate-700 p-3 rounded-2xl flex items-center space-x-3 text-left transition-colors"
-                  >
-                    <div className="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-sm">
-                      +
-                    </div>
-                    <span className="text-xs font-bold text-sky-400">Use another Google account</span>
-                  </button>
-                </div>
-
-                <p className="text-[10px] text-slate-500 text-center pt-2">
-                  To continue, Google will share your name, email address, and profile picture with Smart Health Predictor.
-                </p>
-              </div>
-            )}
-
-          </div>
-        </div>
-      )}
     </div>
   );
 }

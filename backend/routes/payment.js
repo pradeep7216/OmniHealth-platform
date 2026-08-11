@@ -28,16 +28,18 @@ router.post('/create-order', authenticateToken, async (req, res) => {
       return res.status(400).json({ message: 'Valid payment amount is required' });
     }
 
-    const cfg = db.findOne('payment_config', () => true) || {};
+    const cfg = (await db.findOne('payment_config', () => true)) || {};
     const activeMode = cfg.paymentMode || 'demo_instant';
 
     const txnId = `ORD_${Date.now()}_${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+
+    const isAutoApproved = activeMode === 'demo_instant' || activeMode === 'demo_running_live';
 
     let orderData = {
       id: txnId,
       amount: numAmount * 100, // paise
       currency,
-      status: activeMode === 'demo_instant' ? 'paid' : 'created'
+      status: isAutoApproved ? 'paid' : 'created'
     };
 
     let keyIdToUse = cfg.razorpayKeyId || process.env.RAZORPAY_KEY_ID || 'rzp_test_mock12345';
@@ -64,6 +66,7 @@ router.post('/create-order', authenticateToken, async (req, res) => {
     const upiUrl = `upi://pay?pa=${upiVpa}&pn=${encodeURIComponent(cfg.merchantName || 'SmartHealthPredictor')}&am=${numAmount}&tn=${encodeURIComponent(description || 'Health Service')}&tr=${orderData.id}`;
     const phonePeIntent = `phonepe://pay?pa=${upiVpa}&pn=${encodeURIComponent(cfg.merchantName || 'SmartHealthPredictor')}&am=${numAmount}&tr=${orderData.id}`;
 
+    // Admin Approval Required for ALL Payments
     const newOrder = {
       id: orderData.id,
       userId: req.user.id,
@@ -72,7 +75,7 @@ router.post('/create-order', authenticateToken, async (req, res) => {
       currency,
       status: 'created',
       paidAt: null,
-      paymentMethod: activeMode === 'demo_instant' ? 'UPI QR / Online' : activeMode === 'demo_interactive' ? 'Interactive Sandbox' : 'Live Gateway',
+      paymentMethod: 'UPI QR / Online',
       upiUrl,
       phonePeIntent,
       description: description || 'Payment',
@@ -81,26 +84,7 @@ router.post('/create-order', authenticateToken, async (req, res) => {
       createdAt: new Date().toISOString()
     };
 
-    db.insert('payment_orders', newOrder);
-
-    // If instant demo mode, credit user wallet or confirm instantly in DB
-    if (activeMode === 'demo_instant') {
-      const user = db.findOne('users', u => u.id === req.user.id);
-      if (user) {
-        db.insert('wallet_transactions', {
-          id: `wt_${Date.now()}`,
-          userId: user.id,
-          userName: user.name,
-          transactionId: orderData.id,
-          type: 'credit',
-          amount: numAmount,
-          timestamp: new Date().toISOString(),
-          paymentMethod: 'Demo 1 - Instant Auto-Success',
-          status: 'Success',
-          description: description || 'Service Payment (Instant Demo)'
-        });
-      }
-    }
+    await db.insert('payment_orders', newOrder);
 
     res.json({
       orderId: orderData.id,
@@ -109,9 +93,9 @@ router.post('/create-order', authenticateToken, async (req, res) => {
       keyId: keyIdToUse,
       upiUrl,
       phonePeIntent,
-      status: activeMode === 'demo_instant' ? 'paid' : 'created',
+      status: 'created',
       paymentMode: activeMode,
-      confirmationMessage: cfg.confirmationMessage || 'Payment Received ✅ Wallet balance updated & digital receipt generated!',
+      confirmationMessage: 'Payment Submitted ✅ Pending Admin Verification & Approval.',
       customQrUrl: cfg.customQrUrl || ''
     });
   } catch (error) {
@@ -121,10 +105,10 @@ router.post('/create-order', authenticateToken, async (req, res) => {
 });
 
 // Check Order Status (Live Polling)
-router.get('/order-status/:id', authenticateToken, (req, res) => {
+router.get('/order-status/:id', authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
-    const order = db.findOne('payment_orders', p => p.id === id);
+    const order = await db.findOne('payment_orders', p => p.id === id);
     if (!order) {
       return res.status(404).json({ message: 'Payment order not found' });
     }
@@ -135,15 +119,15 @@ router.get('/order-status/:id', authenticateToken, (req, res) => {
 });
 
 // Developer Simulation Endpoint: Instantly confirm payment
-router.post('/simulate-confirm', authenticateToken, (req, res) => {
+router.post('/simulate-confirm', authenticateToken, async (req, res) => {
   try {
     const { orderId } = req.body;
-    const order = db.findOne('payment_orders', p => p.id === orderId);
+    const order = await db.findOne('payment_orders', p => p.id === orderId);
     if (!order) return res.status(404).json({ message: 'Payment order not found' });
 
-    db.update('payment_orders', order.id, { status: 'paid', paidAt: new Date().toISOString() });
+    await db.update('payment_orders', order.id, { status: 'paid', paidAt: new Date().toISOString() });
 
-    const user = db.findOne('users', u => u.id === order.userId);
+    const user = await db.findOne('users', u => u.id === order.userId);
     if (user) {
       const currentBal = Number(user.walletBalance || 0);
       const newBal = currentBal + Number(order.amount);
@@ -155,9 +139,9 @@ router.post('/simulate-confirm', authenticateToken, (req, res) => {
         date: new Date().toISOString(),
         description: order.description || 'Wallet Top-up'
       });
-      db.update('users', user.id, { walletBalance: newBal, walletHistory: history });
+      await db.update('users', user.id, { walletBalance: newBal, walletHistory: history });
 
-      db.insert('wallet_transactions', {
+      await db.insert('wallet_transactions', {
         id: `wt_${Date.now()}`,
         userId: user.id,
         userName: user.name,
@@ -179,13 +163,13 @@ router.post('/simulate-confirm', authenticateToken, (req, res) => {
 });
 
 // Pay Order using Health Wallet Balance
-router.post('/pay-with-wallet', authenticateToken, (req, res) => {
+router.post('/pay-with-wallet', authenticateToken, async (req, res) => {
   try {
     const { orderId } = req.body;
-    const order = db.findOne('payment_orders', p => p.id === orderId);
+    const order = await db.findOne('payment_orders', p => p.id === orderId);
     if (!order) return res.status(404).json({ message: 'Payment order not found' });
 
-    const user = db.findOne('users', u => u.id === req.user.id);
+    const user = await db.findOne('users', u => u.id === req.user.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     const walletBal = Number(user.walletBalance || 0);
@@ -205,10 +189,10 @@ router.post('/pay-with-wallet', authenticateToken, (req, res) => {
       description: order.description || 'Consultation Fee Payment'
     });
 
-    db.update('users', user.id, { walletBalance: newBal, walletHistory: history });
-    db.update('payment_orders', order.id, { status: 'paid', paidAt: new Date().toISOString(), paymentMethod: 'Health Wallet' });
+    await db.update('users', user.id, { walletBalance: newBal, walletHistory: history });
+    await db.update('payment_orders', order.id, { status: 'paid', paidAt: new Date().toISOString(), paymentMethod: 'Health Wallet' });
 
-    db.insert('wallet_transactions', {
+    await db.insert('wallet_transactions', {
       id: `wt_${Date.now()}`,
       userId: user.id,
       userName: user.name,
@@ -229,18 +213,18 @@ router.post('/pay-with-wallet', authenticateToken, (req, res) => {
 });
 
 // Webhook Verification
-router.post('/verify-webhook', (req, res) => {
+router.post('/verify-webhook', async (req, res) => {
   try {
     const { event, payload } = req.body;
     if (event === 'payment.captured' && payload && payload.payment) {
       const paymentEntity = payload.payment.entity;
       const orderId = paymentEntity.order_id || paymentEntity.receipt;
-      const order = db.findOne('payment_orders', p => p.id === orderId);
+      const order = await db.findOne('payment_orders', p => p.id === orderId);
       
       if (order && order.status !== 'paid') {
-        db.update('payment_orders', order.id, { status: 'paid', paidAt: new Date().toISOString() });
+        await db.update('payment_orders', order.id, { status: 'paid', paidAt: new Date().toISOString() });
 
-        const user = db.findOne('users', u => u.id === order.userId);
+        const user = await db.findOne('users', u => u.id === order.userId);
         if (user) {
           const currentBal = Number(user.walletBalance || 0);
           const newBal = currentBal + Number(order.amount);
@@ -252,9 +236,9 @@ router.post('/verify-webhook', (req, res) => {
             date: new Date().toISOString(),
             description: order.description || 'Wallet Top-up'
           });
-          db.update('users', user.id, { walletBalance: newBal, walletHistory: history });
+          await db.update('users', user.id, { walletBalance: newBal, walletHistory: history });
 
-          db.insert('wallet_transactions', {
+          await db.insert('wallet_transactions', {
             id: `wt_${Date.now()}`,
             userId: user.id,
             userName: user.name,
@@ -277,12 +261,12 @@ router.post('/verify-webhook', (req, res) => {
 });
 
 // PDF Payment Receipt Stream Endpoint
-router.get('/receipt/:id/pdf', (req, res) => {
+router.get('/receipt/:id/pdf', async (req, res) => {
   try {
     const { id } = req.params;
-    const order = db.findOne('payment_orders', p => p.id === id) || 
-                  db.findOne('wallet_transactions', w => w.id === id || w.transactionId === id) ||
-                  db.findOne('appointments', a => a.id === id);
+    const order = (await db.findOne('payment_orders', p => p.id === id)) || 
+                  (await db.findOne('wallet_transactions', w => w.id === id || w.transactionId === id)) ||
+                  (await db.findOne('appointments', a => a.id === id));
 
     const pdfService = require('../services/pdfService');
     res.setHeader('Content-Type', 'application/pdf');

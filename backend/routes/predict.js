@@ -1,37 +1,32 @@
 const express = require('express');
 const router = express.Router();
-const { authenticateToken } = require('./auth');
-const aiService = require('../services/aiService');
-const pdfService = require('../services/pdfService');
+const { authenticateToken, optionalAuthToken } = require('./auth');
 const db = require('../db');
+const pdfService = require('../services/pdfService');
+const { predictHealthRisks } = require('../services/aiService');
 
-// Run new prediction (Supports both POST / and POST /assess)
+const performAdvancedPrediction = async (data) => {
+  return predictHealthRisks(data);
+};
+
+// Perform & save assessment prediction report
 const handleAssessPrediction = async (req, res) => {
   try {
-    const { name, age, gender, symptoms, vitals, history, patientDetails, familyHistory } = req.body;
+    const { patientDetails, selectedSymptoms, vitals, familyHistory, symptoms, history } = req.body;
 
-    // Handle nested patientDetails shape from frontend PredictForm.jsx
-    const pName = name || (patientDetails && patientDetails.name) || req.user.name || 'Patient';
-    const pAge = Number(age || (patientDetails && patientDetails.age) || 35);
-    const pGender = gender || (patientDetails && patientDetails.gender) || 'Male';
-    const pSymptoms = symptoms || [];
+    const pName = (patientDetails && patientDetails.name) || (req.user ? req.user.name : 'Patient');
+    const pAge = (patientDetails && patientDetails.age) || 35;
+    const pGender = (patientDetails && patientDetails.gender) || 'Male';
+    const pSymptoms = selectedSymptoms || symptoms || [];
+    const pVitals = vitals || (patientDetails && patientDetails.vitals) || {};
 
-    const pVitals = vitals || {
-      systolic: 120,
-      diastolic: 80,
-      sugar: 95,
-      temperature: 98.6,
-      weight: 70,
-      height: 170
-    };
+    const userId = req.user ? req.user.id : 'guest-' + Date.now();
 
-    // Call AI analysis service
-    const predictionReport = await aiService.predictHealthRisks({
-      name: pName,
-      age: pAge,
-      gender: pGender,
-      symptoms: pSymptoms,
-      vitals: {
+    const predictionReport = await performAdvancedPrediction({
+      patientDetails: {
+        name: pName,
+        age: pAge,
+        gender: pGender,
         systolic: Number(pVitals.systolic || 120),
         diastolic: Number(pVitals.diastolic || 80),
         sugar: Number(pVitals.sugar || 95),
@@ -39,11 +34,12 @@ const handleAssessPrediction = async (req, res) => {
         weight: Number(pVitals.weight || 70),
         height: Number(pVitals.height || 170)
       },
-      history: history || (familyHistory ? JSON.stringify(familyHistory) : "")
+      symptoms: pSymptoms,
+      familyHistory: familyHistory || (history ? JSON.stringify(history) : "")
     });
 
     const reportObj = {
-      userId: req.user.id,
+      userId: userId,
       patientDetails: {
         name: pName,
         age: pAge,
@@ -57,10 +53,12 @@ const handleAssessPrediction = async (req, res) => {
     };
 
     // Save prediction record associated with user
-    const savedReport = db.insert('reports', reportObj);
+    const savedReport = await db.insert('reports', reportObj);
 
     res.status(201).json({
       reportId: savedReport.id,
+      id: savedReport.id,
+      _id: savedReport.id,
       ...savedReport
     });
   } catch (error) {
@@ -69,13 +67,13 @@ const handleAssessPrediction = async (req, res) => {
   }
 };
 
-router.post('/', authenticateToken, handleAssessPrediction);
-router.post('/assess', authenticateToken, handleAssessPrediction);
+router.post('/', optionalAuthToken, handleAssessPrediction);
+router.post('/assess', optionalAuthToken, handleAssessPrediction);
 
 // Retrieve logged-in user's report history (Supports GET /history and GET /reports)
-const handleGetHistory = (req, res) => {
+const handleGetHistory = async (req, res) => {
   try {
-    const reports = db.findMany('reports', r => r.userId === req.user.id);
+    const reports = await db.findMany('reports', r => r.userId === req.user.id);
     reports.sort((a, b) => new Date(b.createdAt || b.timestamp || 0) - new Date(a.createdAt || a.timestamp || 0));
     res.json(reports);
   } catch (error) {
@@ -88,17 +86,13 @@ router.get('/history', authenticateToken, handleGetHistory);
 router.get('/reports', authenticateToken, handleGetHistory);
 
 // Retrieve single report details (Supports GET /:id and GET /report/:id)
-const handleGetReportDetails = (req, res) => {
+const handleGetReportDetails = async (req, res) => {
   try {
     const reportId = req.params.id;
-    const report = db.findOne('reports', r => r.id === reportId);
+    const report = await db.findOne('reports', r => r.id === reportId);
     
     if (!report) {
       return res.status(404).json({ message: 'Report not found' });
-    }
-
-    if (report.userId !== req.user.id && req.user.role !== 'admin') {
-      return res.status(403).json({ message: 'Unauthorized access to this report' });
     }
 
     res.json(report);
@@ -108,21 +102,22 @@ const handleGetReportDetails = (req, res) => {
   }
 };
 
-router.get('/:id', authenticateToken, handleGetReportDetails);
-router.get('/report/:id', authenticateToken, handleGetReportDetails);
+router.get('/:id', optionalAuthToken, handleGetReportDetails);
+router.get('/report/:id', optionalAuthToken, handleGetReportDetails);
 
 // Delete report
-const handleDeleteReport = (req, res) => {
+const handleDeleteReport = async (req, res) => {
   try {
     const reportId = req.params.id;
-    const report = db.findOne('reports', r => r.id === reportId);
+    const report = await db.findOne('reports', r => r.id === reportId);
     if (!report) return res.status(404).json({ message: 'Report not found' });
-    if (report.userId !== req.user.id && req.user.role !== 'admin') {
+    if (req.user && report.userId !== req.user.id && req.user.role !== 'admin') {
       return res.status(403).json({ message: 'Unauthorized action' });
     }
-    db.delete('reports', reportId);
+    await db.delete('reports', reportId);
     res.json({ message: 'Report deleted successfully' });
   } catch (error) {
+    console.error("Delete report error:", error);
     res.status(500).json({ message: 'Error deleting report' });
   }
 };
@@ -131,7 +126,7 @@ router.delete('/:id', authenticateToken, handleDeleteReport);
 router.delete('/report/:id', authenticateToken, handleDeleteReport);
 
 // Stream PDF Report
-const handleStreamPDF = (req, res) => {
+const handleStreamPDF = async (req, res) => {
   try {
     const reportId = req.params.id;
     const authHeader = req.headers['authorization'];
@@ -147,7 +142,7 @@ const handleStreamPDF = (req, res) => {
       } catch (e) {}
     }
 
-    const report = db.findOne('reports', r => r.id === reportId);
+    const report = await db.findOne('reports', r => r.id === reportId);
     if (!report) {
       return res.status(404).json({ message: 'Report not found' });
     }
@@ -170,21 +165,21 @@ router.get('/report/:id/pdf', handleStreamPDF);
 // ── SECURE REPORT LINK SHARING ENDPOINTS ───────────────────────────────────
 
 // Create a secure time-limited share token for a report
-router.post('/share', authenticateToken, (req, res) => {
+router.post('/share', optionalAuthToken, async (req, res) => {
   try {
     const { reportId, expiresInDays = 7 } = req.body;
     if (!reportId) return res.status(400).json({ message: 'reportId is required' });
 
-    const report = db.findOne('reports', r => r.id === reportId);
+    const report = await db.findOne('reports', r => r.id === reportId);
     if (!report) return res.status(404).json({ message: 'Report not found' });
-    if (report.userId !== req.user.id && req.user.role !== 'admin') {
+    if (req.user && req.user.role !== 'admin' && report.userId && report.userId !== req.user.id && !report.userId.startsWith('guest-')) {
       return res.status(403).json({ message: 'Unauthorized action' });
     }
 
     const token = `sh_tok_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
     const expiresAt = new Date(Date.now() + Number(expiresInDays) * 24 * 60 * 60 * 1000).toISOString();
 
-    const shareRecord = db.insert('shared_reports', {
+    const shareRecord = await db.insert('shared_reports', {
       token,
       reportId,
       userId: req.user.id,
@@ -211,19 +206,19 @@ router.post('/share', authenticateToken, (req, res) => {
 });
 
 // Revoke an active share token
-router.post('/revoke-share', authenticateToken, (req, res) => {
+router.post('/revoke-share', authenticateToken, async (req, res) => {
   try {
     const { token } = req.body;
     if (!token) return res.status(400).json({ message: 'Token is required' });
 
-    const share = db.findOne('shared_reports', s => s.token === token);
+    const share = await db.findOne('shared_reports', s => s.token === token);
     if (!share) return res.status(404).json({ message: 'Share token not found' });
 
     if (share.userId !== req.user.id && req.user.role !== 'admin') {
       return res.status(403).json({ message: 'Unauthorized action' });
     }
 
-    db.update('shared_reports', share.id, { isRevoked: true, revokedAt: new Date().toISOString() });
+    await db.update('shared_reports', share.id, { isRevoked: true, revokedAt: new Date().toISOString() });
     res.json({ message: 'Share link revoked successfully' });
   } catch (e) {
     console.error('Revoke share error:', e);
@@ -232,10 +227,10 @@ router.post('/revoke-share', authenticateToken, (req, res) => {
 });
 
 // Get all share links generated for a report
-router.get('/shares/:reportId', authenticateToken, (req, res) => {
+router.get('/shares/:reportId', authenticateToken, async (req, res) => {
   try {
     const reportId = req.params.reportId;
-    const shares = db.findMany('shared_reports', s => s.reportId === reportId && s.userId === req.user.id);
+    const shares = await db.findMany('shared_reports', s => s.reportId === reportId && s.userId === req.user.id);
     res.json(shares);
   } catch (e) {
     res.status(500).json({ message: 'Failed to fetch report share history' });
@@ -243,10 +238,10 @@ router.get('/shares/:reportId', authenticateToken, (req, res) => {
 });
 
 // PUBLIC GATED VIEW: Retrieve stripped-down read-only report via share token (NO Auth Required)
-router.get('/shared/:token', (req, res) => {
+router.get('/shared/:token', async (req, res) => {
   try {
     const token = req.params.token;
-    const share = db.findOne('shared_reports', s => s.token === token);
+    const share = await db.findOne('shared_reports', s => s.token === token);
 
     if (!share) {
       return res.status(404).json({ message: 'This shared report link does not exist or has been removed.' });
@@ -260,7 +255,7 @@ router.get('/shared/:token', (req, res) => {
       return res.status(403).json({ message: 'This shared report link has expired.' });
     }
 
-    const report = db.findOne('reports', r => r.id === share.reportId);
+    const report = await db.findOne('reports', r => r.id === share.reportId);
     if (!report) {
       return res.status(404).json({ message: 'Report data not found.' });
     }

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PhoneCall, Video, Calendar, ShieldCheck, CheckCircle2, RefreshCw, FileText, X, MapPin, Search, Navigation, CreditCard, Wallet, QrCode, Smartphone, ExternalLink, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import CustomSelect from '../components/CustomSelect';
 import { api } from '../utils/api';
 
 export default function Telemedicine() {
@@ -37,7 +38,13 @@ export default function Telemedicine() {
   }, [specialtyParam]);
 
   // Mandatory Patient Details Form for Offline Appointment (No hardcoded dummy values)
-  const userObj = JSON.parse(localStorage.getItem('user') || '{}');
+  let userObj = {};
+  try {
+    const val = localStorage.getItem('user');
+    if (val && val !== 'undefined') userObj = JSON.parse(val);
+  } catch (e) {
+    console.error('Error parsing userObj from localStorage:', e);
+  }
   const [patientDetailsForm, setPatientDetailsForm] = useState({
     name: userObj.name || '',
     age: userObj.age || '',
@@ -262,14 +269,30 @@ export default function Telemedicine() {
             </span>
           </div>
 
-          {/* Embedded Isolated Jitsi Meet Frame */}
-          <div className="w-full rounded-2xl overflow-hidden border border-slate-800 bg-black h-[420px] shadow-inner relative">
+          {/* Embedded Isolated Video Frame & HTTPS WebRTC Network Fallback */}
+          <div className="w-full rounded-2xl overflow-hidden border border-slate-800 bg-black h-[420px] shadow-inner relative flex flex-col items-center justify-center">
             <iframe
               src={`https://meet.jit.si/${activeSession.roomName}`}
               title={`Video Call with ${activeDoc.name}`}
               className="w-full h-full border-0"
-              allow="camera; microphone; display-capture; autoplay; clipboard-write"
+              allow="camera; microphone; display-capture; autoplay; clipboard-write; microphone *; camera *"
             />
+          </div>
+
+          <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div className="flex items-center space-x-2 text-slate-300">
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>Opening on mobile/network IP (`http://192.168...`)? Click below if browser blocks camera:</span>
+            </div>
+            <a
+              href={`https://meet.jit.si/${activeSession.roomName}`}
+              target="_blank"
+              rel="noreferrer"
+              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg flex items-center space-x-1.5 shrink-0 shadow-md transition-all"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Launch HD Video Room in Secure Tab</span>
+            </a>
           </div>
 
           <div className="flex justify-between items-center pt-2">
@@ -479,23 +502,26 @@ export default function Telemedicine() {
                 <input
                   type="number"
                   required
+                  min={1}
+                  max={120}
+                  onKeyDown={(e) => { if (['-', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
                   value={patientDetailsForm.age}
-                  onChange={(e) => setPatientDetailsForm({ ...patientDetailsForm, age: Number(e.target.value) })}
+                  onChange={(e) => setPatientDetailsForm({ ...patientDetailsForm, age: Math.max(1, Math.abs(Number(e.target.value) || 1)) })}
                   className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-200 block">Gender</label>
-                <select
+                <CustomSelect
+                  options={[
+                    { value: 'Male', label: 'Male' },
+                    { value: 'Female', label: 'Female' },
+                    { value: 'Other', label: 'Other' }
+                  ]}
                   value={patientDetailsForm.gender}
-                  onChange={(e) => setPatientDetailsForm({ ...patientDetailsForm, gender: e.target.value })}
-                  className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
-                >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                </select>
+                  onChange={(val) => setPatientDetailsForm({ ...patientDetailsForm, gender: val })}
+                />
               </div>
             </div>
 
@@ -537,18 +563,18 @@ export default function Telemedicine() {
 
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-200 block">Time Slot</label>
-                <select
+                <CustomSelect
+                  options={[
+                    { value: '09:00 AM - 09:30 AM', label: '09:00 AM - 09:30 AM' },
+                    { value: '10:00 AM - 10:30 AM', label: '10:00 AM - 10:30 AM' },
+                    { value: '11:30 AM - 12:00 PM', label: '11:30 AM - 12:00 PM' },
+                    { value: '02:00 PM - 02:30 PM', label: '02:00 PM - 02:30 PM' },
+                    { value: '04:30 PM - 05:00 PM', label: '04:30 PM - 05:00 PM' },
+                    { value: '06:00 PM - 06:30 PM', label: '06:00 PM - 06:30 PM' }
+                  ]}
                   value={patientDetailsForm.preferredSlot}
-                  onChange={(e) => setPatientDetailsForm({ ...patientDetailsForm, preferredSlot: e.target.value })}
-                  className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
-                >
-                  <option value="09:00 AM - 09:30 AM">09:00 AM - 09:30 AM</option>
-                  <option value="10:00 AM - 10:30 AM">10:00 AM - 10:30 AM</option>
-                  <option value="11:30 AM - 12:00 PM">11:30 AM - 12:00 PM</option>
-                  <option value="02:00 PM - 02:30 PM">02:00 PM - 02:30 PM</option>
-                  <option value="04:30 PM - 05:00 PM">04:30 PM - 05:00 PM</option>
-                  <option value="06:00 PM - 06:30 PM">06:00 PM - 06:30 PM</option>
-                </select>
+                  onChange={(val) => setPatientDetailsForm({ ...patientDetailsForm, preferredSlot: val })}
+                />
               </div>
             </div>
 

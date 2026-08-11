@@ -1,5 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+const bcrypt = require('bcryptjs');
+const { Pool } = require('pg');
 
 const DATA_DIR = path.join(__dirname, 'data');
 
@@ -122,8 +124,6 @@ const SEED_CLINICS = [
   }
 ];
 
-const bcrypt = require('bcryptjs');
-
 const SEED_USERS = [
   {
     id: "usr-patient-1",
@@ -169,6 +169,41 @@ const SEED_APPOINTMENTS = [
   { id: 'apt-103', userName: 'Ananya Rao', doctorName: 'Dr. Swaminathan', hospitalName: 'Manipal Health', date: '2026-07-24', time: '11:15 AM', fee: 500, type: 'Video', status: 'Confirmed' },
   { id: 'apt-104', userName: 'Meera Nambiar', doctorName: 'Dr. Ananya Rao', hospitalName: 'Aster CMI', date: '2026-07-25', time: '04:00 PM', fee: 350, type: 'Offline', status: 'Pending' }
 ];
+
+// Check for Neon PostgreSQL Connection String
+const rawConnStr = process.env.DATABASE_URL || '';
+const connectionString = (rawConnStr.startsWith('postgres://') || rawConnStr.startsWith('postgresql://')) ? rawConnStr : null;
+let pool = null;
+
+if (connectionString) {
+  try {
+    console.log('[DB] Connecting to Neon PostgreSQL Database...');
+    pool = new Pool({
+      connectionString,
+      ssl: { rejectUnauthorized: false }
+    });
+
+    const initSql = `
+      CREATE TABLE IF NOT EXISTS pg_store (
+        table_name VARCHAR(100) NOT NULL,
+        id VARCHAR(100) NOT NULL,
+        data JSONB NOT NULL,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW(),
+        PRIMARY KEY (table_name, id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_pg_store_table ON pg_store(table_name);
+    `;
+
+    pool.query(initSql)
+      .then(() => console.log('[DB] Neon PostgreSQL store initialized successfully.'))
+      .catch(err => console.error('[DB] Neon PostgreSQL initialization error:', err.message));
+  } catch (err) {
+    console.error('[DB] Failed to initialize Neon PostgreSQL connection pool:', err);
+  }
+} else {
+  console.log('[DB] DATABASE_URL not found. Running in local JSON file mode.');
+}
 
 const getFilePath = (table) => path.join(DATA_DIR, `${table}.json`);
 
@@ -226,31 +261,117 @@ const writeTable = (table, data) => {
   }
 };
 
+const getSeedData = (table) => {
+  if (table === 'clinics' || table === 'hospitals') return SEED_CLINICS;
+  if (table === 'users') return SEED_USERS;
+  if (table === 'appointments') return SEED_APPOINTMENTS;
+  return [];
+};
+
 module.exports = {
-  get: (table) => readTable(table),
-  save: (table, data) => writeTable(table, data),
-  
-  // Custom query helpers
-  findOne: (table, filterFn) => {
-    const list = readTable(table);
+  // Database connection pool reference
+  getPool: () => pool,
+
+  get: async (table) => {
+    if (pool) {
+      try {
+        const res = await pool.query('SELECT data FROM pg_store WHERE table_name = $1 ORDER BY created_at ASC', [table]);
+        if (res.rows.length === 0) {
+          const seed = getSeedData(table);
+          if (seed && seed.length > 0) {
+            for (const item of seed) {
+              const id = item.id || Math.random().toString(36).substring(2, 11);
+              await pool.query(
+                'INSERT INTO pg_store (table_name, id, data) VALUES ($1, $2, $3) ON CONFLICT (table_name, id) DO NOTHING',
+                [table, String(id), JSON.stringify(item)]
+              );
+            }
+            return seed;
+          }
+          return [];
+        }
+        return res.rows.map(r => r.data);
+      } catch (err) {
+        console.error(`[Neon DB] Error in get('${table}'):`, err.message);
+        return readTable(table);
+      }
+    }
+    return readTable(table);
+  },
+
+  save: async (table, dataArray) => {
+    if (pool) {
+      try {
+        await pool.query('DELETE FROM pg_store WHERE table_name = $1', [table]);
+        if (Array.isArray(dataArray)) {
+          for (const item of dataArray) {
+            const id = item.id || Math.random().toString(36).substring(2, 11);
+            await pool.query(
+              'INSERT INTO pg_store (table_name, id, data) VALUES ($1, $2, $3) ON CONFLICT (table_name, id) DO UPDATE SET data = $3, updated_at = NOW()',
+              [table, String(id), JSON.stringify(item)]
+            );
+          }
+        }
+        return true;
+      } catch (err) {
+        console.error(`[Neon DB] Error in save('${table}'):`, err.message);
+        return writeTable(table, dataArray);
+      }
+    }
+    return writeTable(table, dataArray);
+  },
+
+  set: async (table, dataArray) => {
+    return module.exports.save(table, dataArray);
+  },
+
+  findOne: async (table, filterFn) => {
+    const list = await module.exports.get(table);
     return list.find(filterFn) || null;
   },
-  
-  findMany: (table, filterFn) => {
-    const list = readTable(table);
+
+  findMany: async (table, filterFn) => {
+    const list = await module.exports.get(table);
     return list.filter(filterFn);
   },
-  
-  insert: (table, record) => {
-    const list = readTable(table);
+
+  insert: async (table, record) => {
     const id = record.id || Math.random().toString(36).substring(2, 11);
-    const newRecord = { ...record, id, createdAt: new Date().toISOString() };
+    const newRecord = { ...record, id, createdAt: record.createdAt || new Date().toISOString() };
+
+    if (pool) {
+      try {
+        await pool.query(
+          'INSERT INTO pg_store (table_name, id, data) VALUES ($1, $2, $3) ON CONFLICT (table_name, id) DO UPDATE SET data = $3, updated_at = NOW()',
+          [table, String(id), JSON.stringify(newRecord)]
+        );
+        return newRecord;
+      } catch (err) {
+        console.error(`[Neon DB] Error in insert('${table}'):`, err.message);
+      }
+    }
+    const list = readTable(table);
     list.push(newRecord);
     writeTable(table, list);
     return newRecord;
   },
 
-  update: (table, id, updates) => {
+  update: async (table, id, updates) => {
+    if (pool) {
+      try {
+        const res = await pool.query('SELECT data FROM pg_store WHERE table_name = $1 AND id = $2', [table, String(id)]);
+        if (res.rows.length === 0) return null;
+        const existing = res.rows[0].data;
+        const updatedRecord = { ...existing, ...updates, updatedAt: new Date().toISOString() };
+        await pool.query(
+          'UPDATE pg_store SET data = $1, updated_at = NOW() WHERE table_name = $2 AND id = $3',
+          [JSON.stringify(updatedRecord), table, String(id)]
+        );
+        return updatedRecord;
+      } catch (err) {
+        console.error(`[Neon DB] Error in update('${table}', '${id}'):`, err.message);
+      }
+    }
     const list = readTable(table);
     const idx = list.findIndex(r => r.id === id);
     if (idx === -1) return null;
@@ -259,7 +380,15 @@ module.exports = {
     return list[idx];
   },
 
-  delete: (table, id) => {
+  delete: async (table, id) => {
+    if (pool) {
+      try {
+        await pool.query('DELETE FROM pg_store WHERE table_name = $1 AND id = $2', [table, String(id)]);
+        return true;
+      } catch (err) {
+        console.error(`[Neon DB] Error in delete('${table}', '${id}'):`, err.message);
+      }
+    }
     const list = readTable(table);
     const filtered = list.filter(r => r.id !== id);
     writeTable(table, filtered);

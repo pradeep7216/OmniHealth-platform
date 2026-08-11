@@ -5,6 +5,17 @@ import './index.css';
 import './i18n';
 
 // Global error tracking reporting to admin portal
+function getStoredUserEmail() {
+  try {
+    const raw = localStorage.getItem('user');
+    if (!raw || raw === 'undefined') return 'Guest User';
+    const parsed = JSON.parse(raw);
+    return parsed?.email || 'Guest User';
+  } catch (e) {
+    return 'Guest User';
+  }
+}
+
 window.addEventListener('error', (event) => {
   try {
     const errorPayload = {
@@ -12,7 +23,7 @@ window.addEventListener('error', (event) => {
       stack: (event.error && event.error.stack) || 'N/A',
       url: window.location.href,
       userAgent: navigator.userAgent,
-      userEmail: localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).email : 'Guest User'
+      userEmail: getStoredUserEmail()
     };
     fetch('/api/admin/errors', {
       method: 'POST',
@@ -29,7 +40,7 @@ window.addEventListener('unhandledrejection', (event) => {
       stack: (event.reason && event.reason.stack) || 'N/A',
       url: window.location.href,
       userAgent: navigator.userAgent,
-      userEmail: localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).email : 'Guest User'
+      userEmail: getStoredUserEmail()
     };
     fetch('/api/admin/errors', {
       method: 'POST',
@@ -38,6 +49,13 @@ window.addEventListener('unhandledrejection', (event) => {
     }).catch(() => {});
   } catch (_) {}
 });
+
+// Prevent mouse wheel from changing values on any focused number input globally
+document.addEventListener('wheel', () => {
+  if (document.activeElement && document.activeElement.type === 'number') {
+    document.activeElement.blur();
+  }
+}, { passive: true });
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -2,18 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Heart, Flame, Wallet, Plus, Bluetooth, Activity, CheckCircle, XCircle, 
-  Clock, ShieldAlert, PhoneCall, ArrowRight, Sparkles, BookOpen, AlertCircle, RefreshCw, Trash2, Edit, User, Mail, MapPin, ShieldCheck, FileDown, X, Calendar, Video, Eye, EyeOff, Tag, Pill, Droplet, Navigation
+  Clock, ShieldAlert, PhoneCall, ArrowRight, Sparkles, BookOpen, AlertCircle, RefreshCw, Trash2, Edit, User, Mail, MapPin, ShieldCheck, FileDown, X, Calendar, Video, Eye, EyeOff, Tag, Pill, Droplet, Navigation, Bell
 } from 'lucide-react';
 import { api } from '../utils/api';
 import { useTranslation } from 'react-i18next';
 
 import WhatIfRiskSimulator from '../components/WhatIfRiskSimulator';
 import HydrationTracker from '../components/HydrationTracker';
-import PharmacyPriceComparator from '../components/PharmacyPriceComparator';
+import CustomSelect from '../components/CustomSelect';
+
+import { useNotification } from '../context/NotificationContext';
 
 export default function UserDashboard({ elderlyMode, setElderlyMode }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { showNotification } = useNotification();
   const [profile, setProfile] = useState(null);
   const [streak, setStreak] = useState(0);
   const [wallet, setWallet] = useState({ balance: 0, history: [] });
@@ -41,10 +44,15 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
     return { hr: Number(hr), bp, spo2, steps: Number(steps) };
   };
 
-  // Pharmacy Comparator Modal State
-  const [showPharmacyComparator, setShowPharmacyComparator] = useState(false);
+
 
   // Live Pulse Ticker Effect for Smartwatch Stream (Runs when device is paired)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }, []);
+
   useEffect(() => {
     if (!bleDevice) return;
     const timer = setInterval(() => {
@@ -181,8 +189,17 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
       const aptsData = await api.getAppointments().catch(() => []);
       setAppointments(aptsData);
 
+      const userIdKey = (userProf && (userProf.email || userProf.id)) ? (userProf.email || userProf.id) : 'guest_default_user';
       const remData = await api.getReminders().catch(() => []);
-      setReminders(remData);
+      const localRem = JSON.parse(localStorage.getItem(`local_medicine_reminders_${userIdKey}`) || '[]');
+      const mergedMap = new Map();
+      (Array.isArray(remData) ? remData : []).forEach(r => mergedMap.set(r.id || r.name, r));
+      (Array.isArray(localRem) ? localRem : []).forEach(r => {
+        if (!mergedMap.has(r.id || r.name)) mergedMap.set(r.id || r.name, r);
+      });
+      const finalReminders = Array.from(mergedMap.values());
+      setReminders(finalReminders);
+      localStorage.setItem(`local_medicine_reminders_${userIdKey}`, JSON.stringify(finalReminders));
     } catch (err) {
       console.error('Error loading dashboard data:', err);
     } finally {
@@ -221,13 +238,9 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
     const latest = reports[0];
     let score = 92;
 
-    if (typeof latest.score === 'number') {
-      score = latest.score;
-    } else if (latest.vitalAssessment && typeof latest.vitalAssessment.score === 'number') {
-      score = latest.vitalAssessment.score;
-    } else if (latest.overallRisk === 'High Risk' || latest.overallRisk === 'High') {
+    if (latest.overallRisk === 'High Risk' || latest.overallRisk === 'Critical') {
       score = 48;
-    } else if (latest.overallRisk === 'Moderate Risk' || latest.overallRisk === 'Moderate') {
+    } else if (latest.overallRisk === 'Moderate Risk') {
       score = 72;
     } else if (latest.overallRisk === 'Low Risk' || latest.overallRisk === 'Optimal') {
       score = 94;
@@ -246,15 +259,20 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
       setRemForm({
         name: rem.name,
         dosage: rem.dosage,
-        startDate: rem.startDate,
-        endDate: rem.endDate,
+        startDate: rem.startDate || '',
+        endDate: rem.endDate || '',
         timesStr: Array.isArray(rem.times) ? rem.times.join(', ') : rem.times,
         notes: rem.notes || ''
       });
     } else {
       setEditReminderObj(null);
       setRemForm({
-        name: '', dosage: '', startDate: '', endDate: '', timesStr: '', notes: ''
+        name: '',
+        dosage: '',
+        startDate: '',
+        endDate: '',
+        timesStr: '',
+        notes: ''
       });
     }
     setShowReminderModal(true);
@@ -272,14 +290,25 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
       notes: remForm.notes
     };
 
+    const userIdKey = (profile && (profile.email || profile.id)) ? (profile.email || profile.id) : 'guest_default_user';
+
     try {
-      if (editReminderObj) {
-        const res = await api.updateReminder(editReminderObj.id, payload);
-        setReminders(res.reminders);
-      } else {
-        const res = await api.createReminder(payload);
-        setReminders(res.reminders);
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted') {
+        Notification.requestPermission();
       }
+
+      let updatedList = [];
+      if (editReminderObj) {
+        const res = await api.updateReminder(editReminderObj.id, payload).catch(() => null);
+        updatedList = (res && res.reminders) ? res.reminders : reminders.map(r => r.id === editReminderObj.id ? { ...r, ...payload } : r);
+      } else {
+        const res = await api.createReminder(payload).catch(() => null);
+        const newRemObj = (res && res.reminder) ? res.reminder : { id: `rem_${Date.now()}`, ...payload, status: 'active' };
+        updatedList = (res && res.reminders) ? res.reminders : [...reminders, newRemObj];
+      }
+
+      setReminders(updatedList);
+      localStorage.setItem(`local_medicine_reminders_${userIdKey}`, JSON.stringify(updatedList));
       window.dispatchEvent(new Event('reminders_updated'));
       setShowReminderModal(false);
     } catch (err) {
@@ -289,9 +318,12 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
 
   const handleDeleteReminder = async (id) => {
     if (!window.confirm('Delete this medicine schedule?')) return;
+    const userIdKey = (profile && (profile.email || profile.id)) ? (profile.email || profile.id) : 'guest_default_user';
     try {
-      const res = await api.deleteReminder(id);
-      setReminders(res.reminders);
+      const res = await api.deleteReminder(id).catch(() => null);
+      const updatedList = (res && res.reminders) ? res.reminders : reminders.filter(r => r.id !== id);
+      setReminders(updatedList);
+      localStorage.setItem(`local_medicine_reminders_${userIdKey}`, JSON.stringify(updatedList));
       window.dispatchEvent(new Event('reminders_updated'));
     } catch (err) {
       alert('Failed to delete reminder: ' + err.message);
@@ -299,23 +331,92 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
   };
 
 
-  // Bluetooth Permission Modal State
+  // Bluetooth Web BLE Connection Handlers
   const [showBleModal, setShowBleModal] = useState(false);
 
-  const handleConnectWearable = () => {
-    setShowBleModal(true);
-  };
+  const handleConnectWearable = async () => {
+    if (!navigator.bluetooth) {
+      alert('Web Bluetooth API is not supported in this browser. Please use Chrome, Edge, or Opera.');
+      return;
+    }
+    try {
+      setBleStatus('Connecting...');
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: ['heart_rate', 'battery_service']
+      });
 
-  const handleAllowBleConnection = () => {
-    const exact = getExactUserVitals();
-    setBleDevice({ name: 'ActiveWatch Pro' });
-    setBleStatus('Connected to ActiveWatch Pro');
-    setVitals(exact);
-    setShowBleModal(false);
-  };
+      setBleDevice(device);
+      setBleStatus(`Connected to ${device.name || 'Wearable'}`);
 
+      // Connect to GATT Server
+      const server = await device.gatt.connect();
+      
+      // Setup disconnect listener
+      device.addEventListener('gattserverdisconnected', () => {
+        setBleDevice(null);
+        setBleStatus('Bluetooth Disconnected');
+      });
+
+      // Read Heart Rate service notifications if available
+      try {
+        const service = await server.getPrimaryService('heart_rate');
+        const characteristic = await service.getCharacteristic('heart_rate_measurement');
+        await characteristic.startNotifications();
+        
+        characteristic.addEventListener('characteristicvaluechanged', (event) => {
+          const value = event.target.value;
+          const flag = value.getUint8(0);
+          let hrVal;
+          if ((flag & 0x01) === 1) {
+            hrVal = value.getUint16(1, true);
+          } else {
+            hrVal = value.getUint8(1);
+          }
+          setVitals(prev => ({
+            ...prev,
+            hr: hrVal
+          }));
+        });
+      } catch (err) {
+        console.warn('Heart Rate service not found/supported:', err);
+      }
+
+      // Read Battery Level if available
+      try {
+        const batteryService = await server.getPrimaryService('battery_service');
+        const batteryChar = await batteryService.getCharacteristic('battery_level');
+        const batteryVal = await batteryChar.readValue();
+        const batteryPercent = batteryVal.getUint8(0);
+        setBleStatus(`Connected to ${device.name || 'Wearable'} (${batteryPercent}%)`);
+      } catch (err) {
+        console.warn('Battery service not found/supported:', err);
+      }
+
+      // Merge other vitals (steps, bp, spo2) from clinical reports or baseline mock data
+      const exact = getExactUserVitals();
+      setVitals(prev => ({
+        ...prev,
+        bp: exact.bp,
+        spo2: exact.spo2,
+        steps: exact.steps
+      }));
+
+    } catch (err) {
+      console.warn('Bluetooth pairing cancelled or device not selected:', err);
+      setBleDevice(null);
+      setBleStatus('Bluetooth Disconnected');
+    }
+  };
 
   const handleDenyBleConnection = () => {
+    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+      try {
+        bleDevice.gatt.disconnect();
+      } catch (err) {
+        console.warn('Error disconnecting:', err);
+      }
+    }
     setBleDevice(null);
     setBleStatus('Bluetooth Disconnected');
     setShowBleModal(false);
@@ -325,13 +426,14 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
 
   useEffect(() => {
     let interval;
-    if (activePaymentOrder && activePaymentOrder.orderId) {
+    const targetId = activePaymentOrder?.orderId || activePaymentOrder?.id;
+    if (targetId) {
       interval = setInterval(async () => {
         try {
-          const res = await api.checkOrderStatus(activePaymentOrder.orderId);
-          if (res && res.status === 'paid') {
+          const res = await api.checkOrderStatus(targetId);
+          if (res && (res.status === 'paid' || res.status === 'PAID')) {
             clearInterval(interval);
-            setPaymentSuccessMsg('Payment Verified & Confirmed! ✅ Wallet balance updated.');
+            setPaymentSuccessMsg('Payment Verified & Confirmed by Admin! ✅ Wallet balance updated.');
             setActivePaymentOrder(null);
             setShowWalletModal(false);
             loadData();
@@ -627,13 +729,23 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
               <Bluetooth className="h-4 w-4 text-sky-400 animate-pulse" />
               <span className="text-xs text-slate-300 font-extrabold uppercase tracking-wider">Smartwatch Bluetooth Stream</span>
             </div>
-            <button
-              onClick={handleConnectWearable}
-              type="button"
-              className="bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow transition-all flex items-center gap-1 shrink-0"
-            >
-              <Bluetooth className="w-3.5 h-3.5" /> Pair Bluetooth
-            </button>
+            {bleDevice ? (
+              <button
+                onClick={handleDenyBleConnection}
+                type="button"
+                className="bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow transition-all active:scale-95 flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                Disconnect
+              </button>
+            ) : (
+              <button
+                onClick={handleConnectWearable}
+                type="button"
+                className="bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow transition-all active:scale-95 flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                <Bluetooth className="w-3.5 h-3.5" /> Pair Bluetooth
+              </button>
+            )}
           </div>
 
           {/* ECG Pulse Animation */}
@@ -654,12 +766,6 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
             <span className={`font-bold flex items-center gap-1.5 text-[11px] ${bleDevice ? 'text-emerald-400' : 'text-slate-400'}`}>
               <span className={`w-2 h-2 rounded-full ${bleDevice ? 'bg-emerald-400 animate-ping' : 'bg-slate-500'}`}></span> {bleStatus}
             </span>
-            <button
-              onClick={() => setShowPharmacyComparator(true)}
-              className="text-[10px] text-sky-300 font-bold bg-sky-500/20 px-2 py-1 rounded-lg border border-sky-500/30 hover:bg-sky-500/30 transition-all flex items-center gap-1"
-            >
-              <Tag className="w-3 h-3" /> Generic Savings
-            </button>
           </div>
 
           <div className="grid grid-cols-4 gap-2 pt-1 text-center">
@@ -864,75 +970,125 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
           </div>
 
           {/* Medicine Reminders */}
-          <div className="glass-panel rounded-2xl p-6 border border-slate-800 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <Clock className="h-5 w-5 text-medical-400" />
-                <h3 className="text-sm font-bold text-white">Medicine Schedules</h3>
+          <div className="glass-panel rounded-2xl p-6 border border-slate-700/60 space-y-4 bg-[#0b1329] text-white shadow-xl">
+            <div className="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+              <div className="flex items-center space-x-2 shrink-0">
+                <Clock className="h-5 w-5 text-sky-400" />
+                <h3 className="text-sm font-extrabold text-white">Medicine Schedules</h3>
               </div>
-              <button
-                onClick={() => handleOpenReminderModal(null)}
-                className="bg-medical-600 hover:bg-medical-500 text-white text-xs font-bold px-2.5 py-1 rounded-xl shadow flex items-center space-x-1"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add Form</span>
-              </button>
+              <div className="flex items-center space-x-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== 'undefined' && 'Notification' in window) {
+                      Notification.requestPermission().then(perm => {
+                        if (perm === 'granted') alert('✅ Native Device OS Notifications enabled!');
+                        else alert('⚠️ Device OS Notification status: ' + perm);
+                      });
+                    } else {
+                      alert('⚠️ Web Notifications API not supported in this browser.');
+                    }
+                  }}
+                  className="bg-[#1e293b] hover:bg-slate-700 text-sky-300 border border-slate-700 text-[11px] font-extrabold px-3 py-1.5 rounded-full flex items-center space-x-1.5 transition-all shrink-0 cursor-pointer shadow-sm active:scale-95"
+                  title="Enable Windows/Mac/Android Native OS Push Notifications"
+                >
+                  <Bell className="h-3.5 w-3.5" />
+                  <span>Device Push</span>
+                </button>
+                <button
+                  onClick={() => handleOpenReminderModal(null)}
+                  className="bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-extrabold px-4 py-2 rounded-full shadow-md flex items-center space-x-1.5 shrink-0 transition-all active:scale-95 cursor-pointer"
+                >
+                  <Plus className="h-4 w-4 stroke-[3] text-white" />
+                  <span className="text-white font-extrabold">Add Medicine</span>
+                </button>
+              </div>
             </div>
 
             <div className="space-y-3">
               {reminders.length > 0 ? (
-                reminders.map(rem => (
-                  <div key={rem.id} className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-850 space-y-2 text-xs">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <span className="font-bold text-white block">{rem.name} ({rem.dosage})</span>
-                        <span className="text-[10px] text-slate-400 block">
-                          Course: {rem.startDate} to {rem.endDate}
-                        </span>
+                reminders.map(rem => {
+                  const todayStr = new Date().toISOString().split('T')[0];
+                  const isExpired = rem.endDate && todayStr > rem.endDate;
+                  const isUpcoming = rem.startDate && todayStr < rem.startDate;
+                  const isActive = !isExpired && !isUpcoming;
+
+                  return (
+                    <div key={rem.id} className={`p-3.5 rounded-xl border space-y-2 text-xs transition-all ${
+                      isActive ? 'bg-[#0f172a] border-emerald-500/40 shadow-sm' :
+                      isUpcoming ? 'bg-[#0f172a] border-sky-500/40' :
+                      'bg-[#0f172a]/60 border-slate-700 opacity-75'
+                    }`}>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                            <span className="font-bold text-white block">{rem.name} ({rem.dosage})</span>
+                            {isActive && (
+                              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Active (Retained until {rem.endDate})
+                              </span>
+                            )}
+                            {isUpcoming && (
+                              <span className="bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full">
+                                📅 Starts {rem.startDate}
+                              </span>
+                            )}
+                            {isExpired && (
+                              <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full">
+                                🏁 Course Ended {rem.endDate}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[10px] text-slate-300 block mt-0.5">
+                            Course Range: <strong className="text-white">{rem.startDate}</strong> to <strong className="text-white">{rem.endDate}</strong>
+                          </span>
+                        </div>
+
+                        <div className="flex items-center space-x-1">
+                          <button
+                            onClick={() => handleOpenReminderModal(rem)}
+                            className="p-1 text-slate-400 hover:text-white"
+                            title="Edit schedule / extend end date"
+                          >
+                            <Edit className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteReminder(rem.id)}
+                            className="p-1 text-slate-400 hover:text-red-400"
+                            title="Delete schedule"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
 
-                      <div className="flex items-center space-x-1">
-                        <button
-                          onClick={() => handleOpenReminderModal(rem)}
-                          className="p-1 text-slate-400 hover:text-white"
-                        >
-                          <Edit className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteReminder(rem.id)}
-                          className="p-1 text-slate-400 hover:text-red-400"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                      <div className="flex flex-wrap gap-1">
+                        {(Array.isArray(rem.times) ? rem.times : [rem.times]).map((t, idx) => (
+                          <span key={idx} className="bg-[#1e293b] border border-slate-700 text-sky-300 text-[9px] font-bold px-2 py-0.5 rounded-md">
+                            ⏰ {t}
+                          </span>
+                        ))}
                       </div>
-                    </div>
 
-                    <div className="flex flex-wrap gap-1">
-                      {(Array.isArray(rem.times) ? rem.times : [rem.times]).map((t, idx) => (
-                        <span key={idx} className="bg-slate-955 border border-slate-800 text-sky-400 text-[9px] font-bold px-2 py-0.5 rounded-md">
-                          ⏰ {t}
-                        </span>
-                      ))}
+                      {rem.notes && (
+                        <span className="text-[10px] text-slate-300 italic block">Note: {rem.notes}</span>
+                      )}
                     </div>
-
-                    {rem.notes && (
-                      <span className="text-[10px] text-slate-400 italic block">Note: {rem.notes}</span>
-                    )}
-                  </div>
-                ))
+                  );
+                })
               ) : (
-                <div className="text-center py-6 border border-dashed border-slate-800 rounded-2xl p-4 space-y-2 bg-slate-950/40">
-                  <Clock className="h-7 w-7 text-slate-500 mx-auto opacity-50" />
-                  <p className="text-xs font-bold text-slate-300">No Medicine Schedules Logged</p>
-                  <p className="text-[11px] text-slate-500 max-w-xs mx-auto">
+                <div className="text-center py-6 border border-dashed border-slate-700/80 rounded-2xl p-4 space-y-3 bg-[#0f172a]">
+                  <Clock className="h-8 w-8 text-sky-400 mx-auto opacity-90" />
+                  <p className="text-xs font-extrabold text-white">No Medicine Schedules Logged</p>
+                  <p className="text-[11px] text-slate-300 max-w-xs mx-auto leading-relaxed font-medium">
                     Add your daily prescription medications to receive automated dosage alerts.
                   </p>
                   <button
                     onClick={() => handleOpenReminderModal(null)}
-                    className="inline-flex items-center space-x-1.5 bg-sky-600/20 hover:bg-sky-600/30 text-sky-400 border border-sky-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
+                    className="inline-flex items-center space-x-2 bg-[#0284c7] hover:bg-[#0369a1] text-white px-5 py-2.5 rounded-full text-xs font-extrabold transition-all shadow-md active:scale-95 cursor-pointer"
                   >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Add Medicine Schedule</span>
+                    <Plus className="h-4 w-4 stroke-[3] text-white" />
+                    <span className="font-extrabold text-white">Add Medicine Schedule</span>
                   </button>
                 </div>
               )}
@@ -975,8 +1131,11 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
                 <input
                   type="number"
                   required
+                  min={1}
+                  max={120}
+                  onKeyDown={(e) => { if (['-', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
                   value={profForm.age}
-                  onChange={(e) => setProfForm({ ...profForm, age: Number(e.target.value) })}
+                  onChange={(e) => setProfForm({ ...profForm, age: Math.max(1, Math.abs(Number(e.target.value) || 1)) })}
                   className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
                 />
               </div>
@@ -985,15 +1144,15 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-200 block">Gender</label>
-                <select
+                <CustomSelect
+                  options={[
+                    { value: 'Male', label: 'Male' },
+                    { value: 'Female', label: 'Female' },
+                    { value: 'Other', label: 'Other' }
+                  ]}
                   value={profForm.gender}
-                  onChange={(e) => setProfForm({ ...profForm, gender: e.target.value })}
-                  className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
-                >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                </select>
+                  onChange={(val) => setProfForm({ ...profForm, gender: val })}
+                />
               </div>
 
               <div className="space-y-1">
@@ -1226,15 +1385,59 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-200 block">Scheduled Times</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. 08:00 AM, 09:00 PM"
-                  value={remForm.timesStr}
-                  onChange={(e) => setRemForm({ ...remForm, timesStr: e.target.value })}
-                  className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
-                />
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-200 block">Scheduled Times</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextMin = new Date(Date.now() + 60000);
+                      let h = nextMin.getHours();
+                      const m = nextMin.getMinutes();
+                      const period = h >= 12 ? 'PM' : 'AM';
+                      h = h % 12 || 12;
+                      const hStr = h < 10 ? `0${h}` : `${h}`;
+                      const mStr = m < 10 ? `0${m}` : `${m}`;
+                      const timeFormatted = `${hStr}:${mStr} ${period}`;
+                      setRemForm(prev => ({
+                        ...prev,
+                        timesStr: prev.timesStr ? `${prev.timesStr}, ${timeFormatted}` : timeFormatted
+                      }));
+                    }}
+                    className="text-[10px] text-sky-400 font-bold hover:underline flex items-center space-x-0.5"
+                    title="Set time to 1 minute from now for testing"
+                  >
+                    <span>⚡ Set Next Minute</span>
+                  </button>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. 08:00 AM, 09:00 PM"
+                    value={remForm.timesStr}
+                    onChange={(e) => setRemForm({ ...remForm, timesStr: e.target.value })}
+                    className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
+                  />
+                  <input
+                    type="time"
+                    onChange={(e) => {
+                      if (!e.target.value) return;
+                      const [hStr, mStr] = e.target.value.split(':');
+                      let h = parseInt(hStr, 10);
+                      const period = h >= 12 ? 'PM' : 'AM';
+                      h = h % 12 || 12;
+                      const hDisplay = h < 10 ? `0${h}` : `${h}`;
+                      const formatted = `${hDisplay}:${mStr} ${period}`;
+                      setRemForm(prev => ({
+                        ...prev,
+                        timesStr: prev.timesStr ? `${prev.timesStr}, ${formatted}` : formatted
+                      }));
+                    }}
+                    className="bg-slate-800 text-white border border-slate-700 rounded-xl px-2 py-1.5 text-xs outline-none cursor-pointer shrink-0"
+                    title="Select time using clock selector"
+                  />
+                </div>
               </div>
             </div>
 
@@ -1271,6 +1474,13 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
                 onChange={(e) => setRemForm({ ...remForm, notes: e.target.value })}
                 className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold outline-none"
               />
+            </div>
+
+            <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-2.5 text-[11px] text-emerald-300 flex items-start space-x-2">
+              <span className="shrink-0 text-base">🛡️</span>
+              <p>
+                <strong>Schedule Retention Guarantee:</strong> Once saved, this schedule will stay active in your profile and trigger daily dose alerts continuously until the <strong>End Date</strong> ({remForm.endDate || 'selected date'}) completes.
+              </p>
             </div>
 
             <button
@@ -1392,49 +1602,7 @@ export default function UserDashboard({ elderlyMode, setElderlyMode }) {
         </div>
       )}
 
-      {/* Bluetooth Pairing Request Permission Modal */}
-      {showBleModal && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-          <div className="bg-slate-900 border-2 border-sky-500/50 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 text-white">
-            <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
-              <div className="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-500/40 text-sky-400 flex items-center justify-center shrink-0">
-                <Bluetooth className="w-7 h-7 animate-pulse" />
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-white">Bluetooth Device Pairing</h3>
-                <p className="text-xs text-slate-300 font-bold">Detected: ActiveWatch Pro</p>
-              </div>
-            </div>
 
-            <p className="text-xs text-slate-200 font-medium leading-relaxed">
-              Allow <strong>Smart Health Predictor</strong> to pair with <strong>ActiveWatch Pro</strong> over Bluetooth to stream real-time heart rate, blood pressure, SpO2 %, and step count?
-            </p>
-
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <button
-                onClick={handleDenyBleConnection}
-                type="button"
-                className="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-extrabold py-3 rounded-xl text-xs border border-slate-700 transition-all cursor-pointer"
-              >
-                Deny
-              </button>
-              <button
-                onClick={handleAllowBleConnection}
-                type="button"
-                className="w-full bg-sky-600 hover:bg-sky-500 text-white font-black py-3 rounded-xl text-xs shadow-lg transition-all active:scale-95 cursor-pointer"
-              >
-                Allow & Connect
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Generic Pharmacy Price Comparator Modal */}
-      <PharmacyPriceComparator
-        isOpen={showPharmacyComparator}
-        onClose={() => setShowPharmacyComparator(false)}
-      />
     </div>
   );
 }

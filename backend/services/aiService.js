@@ -216,11 +216,157 @@ const getSpecialtyForOrgan = (organ) => {
   }
 };
 
+const { execFile } = require('child_process');
+const path = require('path');
+
+const PHYSIOLOGICAL_INFERENCE_SCRIPT = path.join(__dirname, '../scripts/predict_physiological_inference.py');
+
+const runPhysiologicalMlInference = (inputData) => {
+  return new Promise((resolve) => {
+    try {
+      const patient = inputData.patientDetails || {};
+      const vitals = inputData.vitals || {};
+      const payload = JSON.stringify({
+        age: patient.age || inputData.age || 35,
+        gender: patient.gender || inputData.gender || 'Male',
+        bmi: patient.bmi || vitals.bmi || 24.5,
+        systolic: vitals.systolic || 120,
+        diastolic: vitals.diastolic || 80,
+        sugar: vitals.sugar || 95,
+        temperature: vitals.temperature || 98.6,
+        hr: vitals.hr || 72,
+        spo2: vitals.spo2 || 98,
+        symptomCount: Array.isArray(inputData.symptoms) ? inputData.symptoms.length : 0,
+        familyHistoryScore: inputData.familyHistory ? Object.values(inputData.familyHistory).filter(Boolean).length : 0
+      });
+
+      execFile('python', [PHYSIOLOGICAL_INFERENCE_SCRIPT, payload], (err, stdout) => {
+        if (err) {
+          console.warn('Physiological ML inference execution warning:', err.message);
+          return resolve(null);
+        }
+        try {
+          const res = JSON.parse(stdout.trim());
+          resolve(res.status === 'success' ? res : null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    } catch (_) {
+      resolve(null);
+    }
+  });
+};
+
+const generateSuggestedTests = (vitals = {}, symptoms = []) => {
+  const sys = Number(vitals.systolic || 0);
+  const dia = Number(vitals.diastolic || 0);
+  const sugar = Number(vitals.sugar || 0);
+  const temp = Number(vitals.temperature || 0);
+  const sList = Array.isArray(symptoms) ? symptoms.map(s => String(s).toLowerCase()) : [];
+
+  const tests = [];
+
+  // Cardiovascular / BP
+  if (sys >= 130 || dia >= 85 || sList.some(s => s.includes('chest') || s.includes('breath') || s.includes('palpitations'))) {
+    tests.push({
+      testName: 'Lipid Profile & 12-Lead ECG',
+      category: 'Cardiovascular',
+      urgency: sys >= 140 || sList.some(s => s.includes('chest')) ? 'High Priority' : 'Recommended',
+      targetParameters: 'Total Cholesterol, LDL, HDL, Triglycerides, Electrocardiogram Rhythm',
+      clinicalReason: 'Evaluates coronary plaque risk, arterial hypertension, and myocardial electrical rhythm.',
+      preparationInstructions: '10-12 hours overnight fasting required before blood sample collection.'
+    });
+  }
+
+  // Diabetes / Metabolic / Glucose
+  if (sugar >= 100 || sList.some(s => s.includes('urination') || s.includes('thirst') || s.includes('hunger') || s.includes('weight'))) {
+    tests.push({
+      testName: 'Fasting Blood Sugar (FBS) & HbA1c (Glycated Hemoglobin)',
+      category: 'Metabolic / Endocrine',
+      urgency: sugar >= 140 ? 'High Priority' : 'Recommended',
+      targetParameters: 'Fasting Plasma Glucose, HbA1c (3-Month Glycemic Baseline), Estimated Avg Glucose (eAG)',
+      clinicalReason: 'Screens for prediabetes/diabetes mellitus and evaluates long-term blood glucose regulation.',
+      preparationInstructions: '8-10 hours strict fasting before morning blood draw. Water is permitted.'
+    });
+  }
+
+  // Kidney / Renal
+  if (sys >= 140 || sList.some(s => s.includes('swollen') || s.includes('urine') || s.includes('ankles'))) {
+    tests.push({
+      testName: 'Kidney Function Test (KFT) & Serum Creatinine',
+      category: 'Renal / Nephrology',
+      urgency: 'Recommended',
+      targetParameters: 'Serum Creatinine, Blood Urea Nitrogen (BUN), eGFR, Serum Electrolytes (Na+, K+)',
+      clinicalReason: 'Evaluates renal glomerular filtration efficiency and electrolyte balance under arterial pressure.',
+      preparationInstructions: 'Avoid heavy protein meals 24 hours prior; maintain regular hydration.'
+    });
+  }
+
+  // Liver / Gastro
+  if (sList.some(s => s.includes('nausea') || s.includes('abdominal') || s.includes('appetite'))) {
+    tests.push({
+      testName: 'Liver Function Test (LFT Panel)',
+      category: 'Gastroenterology',
+      urgency: 'Recommended',
+      targetParameters: 'ALT (SGPT), AST (SGOT), Bilirubin (Total & Direct), Alkaline Phosphatase, Serum Albumin',
+      clinicalReason: 'Assesses hepatic cellular health, bile duct patency, and metabolic enzyme synthesis.',
+      preparationInstructions: '8 hours fasting; refrain from alcohol consumption 48 hours prior to test.'
+    });
+  }
+
+  // Thyroid
+  if (sList.some(s => s.includes('fatigue') || s.includes('weight') || s.includes('weakness'))) {
+    tests.push({
+      testName: 'Thyroid Profile (Total T3, Free T4, TSH)',
+      category: 'Endocrinology',
+      urgency: 'Recommended',
+      targetParameters: 'Thyroid Stimulating Hormone (TSH), Free Triiodothyronine (T3), Free Thyroxine (T4)',
+      clinicalReason: 'Screens for metabolic hypothyroidism, hyperthyroidism, and endocrine circadian dysregulation.',
+      preparationInstructions: 'Morning sample collection recommended before taking morning thyroid medications.'
+    });
+  }
+
+  // Infections / Fever / General Baseline
+  if (temp >= 99.5 || sList.some(s => s.includes('fever') || s.includes('chills') || s.includes('rash'))) {
+    tests.push({
+      testName: 'Complete Blood Count (CBC) with Differential & ESR',
+      category: 'Hematology / Infectious',
+      urgency: temp >= 101 ? 'High Priority' : 'Recommended',
+      targetParameters: 'Hemoglobin, Hematocrit, Total Leucocyte Count (WBC), Platelet Count, Neutrophils/Lymphocytes',
+      clinicalReason: 'Identifies active bacterial/viral infections, systemic inflammatory response, and anemia.',
+      preparationInstructions: 'No special fasting required. Can be performed at any time of day.'
+    });
+  }
+
+  // Default baseline recommendation if none triggered
+  if (tests.length === 0) {
+    tests.push({
+      testName: 'Annual Comprehensive Preventive Health Baseline (CBC, Lipid, FBS, KFT)',
+      category: 'General Wellness Baseline',
+      urgency: 'Routine Screening',
+      targetParameters: 'Blood Glucose, Lipid Profile, Kidney & Liver Baseline, Hemoglobin',
+      clinicalReason: 'Establishes baseline biomarker trends for early preventive health monitoring.',
+      preparationInstructions: '10-12 hours overnight fasting recommended.'
+    });
+  }
+
+  return tests;
+};
+
 const predictHealthRisks = async (inputData) => {
-  const { age, gender, symptoms = [], history = "", vitals = {} } = inputData;
+  const patient = inputData.patientDetails || {};
+  const age = inputData.age || patient.age || 35;
+  const gender = inputData.gender || patient.gender || 'Male';
+  const symptoms = inputData.symptoms || [];
+  const history = inputData.history || '';
+  const vitals = inputData.vitals || {};
+
+  // Run ML model trained on physiological dataset
+  const mlPrediction = await runPhysiologicalMlInference(inputData);
   
   // Calculate BMI
-  const bmi = calculateBMI(vitals.weight, vitals.height);
+  const bmi = vitals.bmi || patient.bmi || calculateBMI(vitals.weight, vitals.height);
   const completeVitals = { ...vitals, bmi };
   
   // Perform rule-based processing
@@ -283,6 +429,8 @@ const predictHealthRisks = async (inputData) => {
     }
   };
 
+  const suggestedDiagnosticTests = generateSuggestedTests(completeVitals, symptoms);
+
   const report = {
     patientDetails: {
       name: inputData.name || "Patient",
@@ -299,7 +447,9 @@ const predictHealthRisks = async (inputData) => {
     organScores,
     organRecs,
     wellnessCategories,
+    suggestedDiagnosticTests,
     overallRisk,
+    mlPrediction,
     recommendedSpecialist: primarySpecialist,
     timestamp: new Date().toISOString()
   };

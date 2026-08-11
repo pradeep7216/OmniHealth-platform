@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "paymentMode": "demo_interactive",
+    "upiVpa": "smarthealth@ybl",
+    "merchantName": "SmartHealthPredictor",
+    "confirmationMessage": "Payment Received ✅ Wallet balance updated & digital receipt generated!",
+    "customQrUrl": "",
+    "razorpayKeyId": "",
+    "razorpayKeySecret": "",
+    "updatedAt": "2026-08-09T03:49:36.020Z"
+  }
+]

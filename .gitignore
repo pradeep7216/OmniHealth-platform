@@ -35,7 +35,12 @@ lerna-debug.log*
 *.ntvs*
 *.njsproj
 *.sln
-*.sw?
-.vscode/*
-!.vscode/settings.json
-!.vscode/extensions.json
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+

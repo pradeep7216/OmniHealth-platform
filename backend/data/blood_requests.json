@@ -1,0 +1,26 @@
+[
+  {
+    "id": "req-101",
+    "patientName": "Arun Prakash",
+    "bloodGroup": "O-",
+    "units": 2,
+    "hospitalName": "Apollo Hospital, Greams Road",
+    "city": "Chennai",
+    "phone": "+91 98400 11223",
+    "urgency": "Critical (Immediate within 2 hours)",
+    "status": "ACTIVE",
+    "createdAt": "2026-08-07T03:07:30.911Z"
+  },
+  {
+    "id": "req-102",
+    "patientName": "Sunita Reddy",
+    "bloodGroup": "AB-",
+    "units": 3,
+    "hospitalName": "Fortis Malar Hospital, Adyar",
+    "city": "Chennai",
+    "phone": "+91 97911 33445",
+    "urgency": "Urgent (Within 6 hours)",
+    "status": "ACTIVE",
+    "createdAt": "2026-08-07T00:07:30.912Z"
+  }
+]

@@ -2,17 +2,29 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Heart, Upload, Camera, ShieldAlert, Sparkles, CheckCircle2, AlertCircle, Bluetooth, Activity } from 'lucide-react';
 import { api } from '../utils/api';
+import CustomSelect from '../components/CustomSelect';
 
 const SYMPTOM_LIST = [
   'Chest Pain / Discomfort',
   'Shortness of Breath',
   'Persistent Fatigue',
   'Frequent Urination',
-  'Sudden Weight Loss / Gain',
+  'Sudden Weight Loss',
+  'Sudden Weight Gain',
   'Chronic Headaches',
   'Joint Pain / Stiffness',
   'Skin Rash / Redness',
-  'Blurred Vision'
+  'Blurred Vision',
+  'Dizziness / Vertigo',
+  'High Fever',
+  'Nausea / Vomiting',
+  'Abdominal Pain',
+  'Swollen Legs / Ankles',
+  'Excessive Thirst / Hunger',
+  'Loss of Appetite',
+  'Muscle Weakness',
+  'Chills / Shivering',
+  'Heart Palpitations'
 ];
 
 import { useTranslation } from 'react-i18next';
@@ -72,10 +84,12 @@ export default function PredictForm() {
         optionalServices: ['heart_rate']
       });
       setWearableConnected(true);
-      setWearableDeviceName(device.name || 'Smartwatch');
+      setWearableDeviceName(device.name || 'Smartwatch BLE');
       setWearableVitals({ hr: 74, spo2: '99%', steps: 6120 });
     } catch (err) {
-      console.warn('Bluetooth cancel:', err);
+      console.warn('Bluetooth pairing cancelled or not connected:', err);
+      setWearableConnected(false);
+      setWearableDeviceName('');
     }
   };
 
@@ -106,6 +120,50 @@ export default function PredictForm() {
     try {
       setLoading(true);
       setError('');
+
+      // Validate inputs are non-negative and clinically realistic
+      const sys = Number(vitals.systolic);
+      const dia = Number(vitals.diastolic);
+      const sug = Number(vitals.sugar);
+      const temp = Number(vitals.temperature);
+      const ageNum = Number(patientDetails.age);
+      const bmiNum = Number(patientDetails.bmi);
+
+      if (patientDetails.age && (ageNum <= 0 || ageNum > 120)) {
+        setError('Please enter a valid Age between 1 and 120 years.');
+        setLoading(false);
+        return;
+      }
+      if (patientDetails.bmi && (bmiNum <= 0 || bmiNum > 100)) {
+        setError('Please enter a valid BMI value between 1 and 100.');
+        setLoading(false);
+        return;
+      }
+      if (vitals.systolic && (sys < 40 || sys > 300)) {
+        setError('Systolic Blood Pressure must be a positive value between 40 and 300 mmHg.');
+        setLoading(false);
+        return;
+      }
+      if (vitals.diastolic && (dia < 30 || dia > 200)) {
+        setError('Diastolic Blood Pressure must be a positive value between 30 and 200 mmHg.');
+        setLoading(false);
+        return;
+      }
+      if (vitals.sugar && (sug < 10 || sug > 1000)) {
+        setError('Blood Glucose must be a positive value between 10 and 1000 mg/dL.');
+        setLoading(false);
+        return;
+      }
+      if (vitals.temperature) {
+        const minT = vitals.tempUnit === 'F' ? 70 : 20;
+        const maxT = vitals.tempUnit === 'F' ? 120 : 50;
+        if (temp < minT || temp > maxT) {
+          setError(`Body Temperature must be a positive value between ${minT}°${vitals.tempUnit} and ${maxT}°${vitals.tempUnit}.`);
+          setLoading(false);
+          return;
+        }
+      }
+
       const combinedVitals = wearableConnected
         ? { ...vitals, hr: wearableVitals.hr, spo2: wearableVitals.spo2, steps: wearableVitals.steps }
         : vitals;
@@ -118,11 +176,17 @@ export default function PredictForm() {
         history: additionalContext
       });
 
-      if (res.reportId) {
-        navigate(`/report/${res.reportId}`);
+      const reportId = res?.reportId || res?.id || res?._id || res?.data?.id || res?.savedReport?.id || res?.data?.reportId;
+
+      if (reportId) {
+        navigate(`/report/${reportId}`);
+      } else {
+        navigate('/dashboard');
       }
     } catch (err) {
+      console.error('Risk prediction submission error:', err);
       setError(err.message || 'Failed to complete risk assessment.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setLoading(false);
     }
@@ -191,31 +255,37 @@ export default function PredictForm() {
               required
               min={1}
               max={120}
+              onKeyDown={(e) => { if (['-', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
+              onWheel={(e) => e.target.blur()}
               value={patientDetails.age}
-              onChange={(e) => setPatientDetails({ ...patientDetails, age: e.target.value })}
+              onChange={(e) => setPatientDetails({ ...patientDetails, age: e.target.value.replace(/-/g, '') })}
               placeholder="e.g. 35"
               className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all placeholder:text-slate-400"
             />
           </div>
           <div>
             <label className="text-xs font-bold text-slate-200 block mb-1">Gender</label>
-            <select
+            <CustomSelect
+              options={[
+                { value: 'Male', label: 'Male' },
+                { value: 'Female', label: 'Female' },
+                { value: 'Other', label: 'Other' }
+              ]}
               value={patientDetails.gender}
-              onChange={(e) => setPatientDetails({ ...patientDetails, gender: e.target.value })}
-              className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all cursor-pointer"
-            >
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-            </select>
+              onChange={(val) => setPatientDetails({ ...patientDetails, gender: val })}
+            />
           </div>
           <div>
             <label className="text-xs font-bold text-slate-200 block mb-1">BMI (kg/m²)</label>
             <input
               type="number"
               step="0.1"
+              min={1}
+              max={100}
+              onKeyDown={(e) => { if (['-', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
+              onWheel={(e) => e.target.blur()}
               value={patientDetails.bmi}
-              onChange={(e) => setPatientDetails({ ...patientDetails, bmi: e.target.value })}
+              onChange={(e) => setPatientDetails({ ...patientDetails, bmi: e.target.value.replace(/-/g, '') })}
               placeholder="e.g. 24.5"
               className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all placeholder:text-slate-400"
             />
@@ -234,8 +304,12 @@ export default function PredictForm() {
                 <input
                   type="number"
                   required
+                  min={40}
+                  max={300}
+                  onKeyDown={(e) => { if (['-', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
+                  onWheel={(e) => e.target.blur()}
                   value={vitals.systolic}
-                  onChange={(e) => setVitals({ ...vitals, systolic: e.target.value })}
+                  onChange={(e) => setVitals({ ...vitals, systolic: e.target.value.replace(/-/g, '') })}
                   placeholder="e.g. 120"
                   className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-center focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all placeholder:text-slate-400"
                 />
@@ -243,8 +317,12 @@ export default function PredictForm() {
                 <input
                   type="number"
                   required
+                  min={30}
+                  max={200}
+                  onKeyDown={(e) => { if (['-', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
+                  onWheel={(e) => e.target.blur()}
                   value={vitals.diastolic}
-                  onChange={(e) => setVitals({ ...vitals, diastolic: e.target.value })}
+                  onChange={(e) => setVitals({ ...vitals, diastolic: e.target.value.replace(/-/g, '') })}
                   placeholder="e.g. 80"
                   className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-center focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all placeholder:text-slate-400"
                 />
@@ -258,19 +336,25 @@ export default function PredictForm() {
                 <input
                   type="number"
                   required
+                  min={10}
+                  max={1000}
+                  onKeyDown={(e) => { if (['-', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
+                  onWheel={(e) => e.target.blur()}
                   value={vitals.sugar}
-                  onChange={(e) => setVitals({ ...vitals, sugar: e.target.value })}
+                  onChange={(e) => setVitals({ ...vitals, sugar: e.target.value.replace(/-/g, '') })}
                   placeholder="e.g. 95"
                   className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all placeholder:text-slate-400"
                 />
-                <select
-                  value={vitals.sugarType}
-                  onChange={(e) => setVitals({ ...vitals, sugarType: e.target.value })}
-                  className="bg-white text-slate-900 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all cursor-pointer"
-                >
-                  <option value="fasting">Fasting</option>
-                  <option value="random">Random</option>
-                </select>
+                <div className="w-28 shrink-0">
+                  <CustomSelect
+                    options={[
+                      { value: 'fasting', label: 'Fasting' },
+                      { value: 'random', label: 'Random' }
+                    ]}
+                    value={vitals.sugarType}
+                    onChange={(val) => setVitals({ ...vitals, sugarType: val })}
+                  />
+                </div>
               </div>
             </div>
 
@@ -281,20 +365,26 @@ export default function PredictForm() {
                 <input
                   type="number"
                   step="0.1"
+                  min={0}
+                  max={120}
+                  onKeyDown={(e) => { if (['-', 'e', 'E'].includes(e.key)) e.preventDefault(); }}
+                  onWheel={(e) => e.target.blur()}
                   required
                   value={vitals.temperature}
-                  onChange={(e) => setVitals({ ...vitals, temperature: e.target.value })}
+                  onChange={(e) => setVitals({ ...vitals, temperature: e.target.value.replace(/-/g, '') })}
                   placeholder="e.g. 98.6"
                   className="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all placeholder:text-slate-400"
                 />
-                <select
-                  value={vitals.tempUnit}
-                  onChange={(e) => setVitals({ ...vitals, tempUnit: e.target.value })}
-                  className="bg-white text-slate-900 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all cursor-pointer"
-                >
-                  <option value="F">°F</option>
-                  <option value="C">°C</option>
-                </select>
+                <div className="w-20 shrink-0">
+                  <CustomSelect
+                    options={[
+                      { value: 'F', label: '°F' },
+                      { value: 'C', label: '°C' }
+                    ]}
+                    value={vitals.tempUnit}
+                    onChange={(val) => setVitals({ ...vitals, tempUnit: val })}
+                  />
+                </div>
               </div>
             </div>
           </div>

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../utils/api';
+import LanguageSelector from './LanguageSelector';
 
 // Language codes to Web Speech Synthesis / Recognition locales
 const LOCALE_VOICE_MAP = {
@@ -298,8 +299,15 @@ export default function Chatbot() {
   const currentLang = i18n.language || 'en';
 
   // Get Logged In User for Session Isolation
-  const userStr = localStorage.getItem('user');
-  const activeUser = JSON.parse(userStr || '{}');
+  let activeUser = {};
+  try {
+    const userStr = localStorage.getItem('user');
+    if (userStr && userStr !== 'undefined') {
+      activeUser = JSON.parse(userStr);
+    }
+  } catch (e) {
+    activeUser = {};
+  }
   const activeUserId = activeUser.id || activeUser._id || activeUser.email || 'guest';
 
   // Live App Data State (Strictly User Scoped)
@@ -758,6 +766,24 @@ export default function Chatbot() {
         cardType = 'wallet';
         cardData = { balance: walletBalance };
       }
+      else if (qLower.includes('hospital') || qLower.includes('clinic') || qLower.includes('nearby') || qLower.includes('near me') || qLower.includes('அருகில்') || qLower.includes('அஸ்பத்திரி') || qLower.includes('अस्पताल')) {
+        botResponseText = currentLang === 'ta' 
+          ? "உங்கள் நேரடி ஜிபிஎஸ் இருப்பிடத்தை பயன்படுத்தி அருகில் உள்ள மருத்துவமனைகள் கண்டுபிடிக்கப்படுகிறது..." 
+          : currentLang === 'hi' 
+          ? "आपके लाइव जीपीएस स्थान के आधार पर नजदीकी अस्पताल खोजे जा रहे हैं..." 
+          : "Requesting browser location permission & searching nearest emergency hospitals...";
+        cardType = 'emergency';
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              console.log('Chatbot user position detected:', pos.coords.latitude, pos.coords.longitude);
+            },
+            (err) => console.warn('Chatbot location error:', err),
+            { enableHighAccuracy: true, timeout: 8000 }
+          );
+        }
+      }
 
       // Medical Disclaimer Guardrail
       if (qLower.includes('fever') || qLower.includes('pain') || qLower.includes('symptom') || qLower.includes('headache')) {
@@ -852,22 +878,7 @@ export default function Chatbot() {
 
             <div className="flex items-center space-x-1.5">
               {/* Language Selector Dropdown */}
-              <div className="flex items-center space-x-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[10px]">
-                <Globe className="h-3 w-3 text-sky-400" />
-                <select
-                  value={currentLang}
-                  onChange={(e) => handleLangChange(e.target.value)}
-                  className="nav-select bg-transparent text-white text-[10px] font-bold outline-none cursor-pointer"
-                  title="Select Chatbot Language"
-                >
-                  <option value="en" className="bg-slate-900 text-white">English (EN)</option>
-                  <option value="ta" className="bg-slate-900 text-white">தமிழ் (TA)</option>
-                  <option value="te" className="bg-slate-900 text-white">తెలుగు (TE)</option>
-                  <option value="kn" className="bg-slate-900 text-white">ಕನ್ನಡ (KN)</option>
-                  <option value="ml" className="bg-slate-900 text-white">മലയാളം (ML)</option>
-                  <option value="hi" className="bg-slate-900 text-white">हिंदी (HI)</option>
-                </select>
-              </div>
+              <LanguageSelector compact={true} />
 
               {/* Global Audio Mute / Unmute */}
               <button

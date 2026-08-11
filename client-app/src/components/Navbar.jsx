@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { 
   Heart, Activity, PhoneCall, MessageSquare, LogOut, Globe, Menu, X, User, 
-  MapPin, Bell, Sun, Moon, Sparkles, UserCheck 
+  MapPin, Bell, Sun, Moon, Sparkles, UserCheck, Droplet 
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { applyTheme } from '../utils/theme';
 import { api } from '../utils/api';
+import LanguageSelector from './LanguageSelector';
 
 export default function Navbar({ elderlyMode, setElderlyMode }) {
   const navigate = useNavigate();
@@ -16,7 +17,15 @@ export default function Navbar({ elderlyMode, setElderlyMode }) {
   const [theme, setTheme] = useState(localStorage.getItem('app-theme') || 'dark');
 
   const token = localStorage.getItem('token');
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  let user = {};
+  try {
+    const rawUser = localStorage.getItem('user');
+    if (rawUser && rawUser !== 'undefined') {
+      user = JSON.parse(rawUser);
+    }
+  } catch (e) {
+    user = {};
+  }
   const isLoggedIn = !!token;
   const userId = user.id || user._id || user.email;
 
@@ -128,13 +137,11 @@ export default function Navbar({ elderlyMode, setElderlyMode }) {
     };
 
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 5000);
     
     window.addEventListener('notifications_updated', fetchNotifications);
     window.addEventListener('storage', fetchNotifications);
 
     return () => {
-      clearInterval(interval);
       window.removeEventListener('notifications_updated', fetchNotifications);
       window.removeEventListener('storage', fetchNotifications);
     };
@@ -208,16 +215,20 @@ export default function Navbar({ elderlyMode, setElderlyMode }) {
               <span className="hidden md:inline text-xs font-bold text-slate-200">Menu</span>
             </button>
 
-            {/* Notifications Link (Placed directly to the RIGHT of Hamburger Menu) */}
+            {/* Notifications Button (Positioned directly to the RIGHT of Hamburger Menu) */}
             {isLoggedIn && (
-              <Link
-                to="/notifications"
-                className={`p-2 rounded-xl transition-all flex items-center space-x-1.5 relative ${
+              <button
+                type="button"
+                onClick={() => {
+                  navigate('/notifications');
+                  window.dispatchEvent(new Event('notifications_updated'));
+                }}
+                className={`p-2 rounded-xl transition-all flex items-center space-x-1.5 relative cursor-pointer active:scale-95 ${
                   location.pathname === '/notifications'
                     ? 'bg-medical-600 text-white shadow-md'
                     : 'bg-slate-900 border border-slate-800 text-slate-300 hover:text-white'
                 }`}
-                title="Notifications & WhatsApp Alerts"
+                title="Notifications & Alerts Feed"
               >
                 <Bell className="h-4 w-4 text-sky-400" />
                 <span className="hidden sm:inline text-xs font-bold">Notifications</span>
@@ -226,7 +237,7 @@ export default function Navbar({ elderlyMode, setElderlyMode }) {
                     {unreadCount}
                   </span>
                 )}
-              </Link>
+              </button>
             )}
 
 
@@ -240,53 +251,40 @@ export default function Navbar({ elderlyMode, setElderlyMode }) {
             </button>
 
             {/* Language Switcher */}
-            <div className="hidden sm:flex items-center space-x-1 bg-slate-900 border border-slate-800 rounded-xl px-2 py-1.5 text-xs">
-              <Globe className="h-3.5 w-3.5 text-slate-400" />
-              <select
-                value={i18n.language || 'en'}
-                onChange={handleLanguageChange}
-                className="nav-select bg-transparent text-slate-200 text-xs font-semibold cursor-pointer outline-none"
-              >
-                <option value="en" className="bg-slate-900">EN</option>
-                <option value="ta" className="bg-slate-900">TA</option>
-                <option value="te" className="bg-slate-900">TE</option>
-                <option value="kn" className="bg-slate-900">KN</option>
-                <option value="ml" className="bg-slate-900">ML</option>
-                <option value="hi" className="bg-slate-900">HI</option>
-              </select>
+            <div className="hidden sm:block">
+              <LanguageSelector />
             </div>
 
-            {/* User Profile Click & Logout Controls */}
+            {/* User Profile Click & Logout Controls (Matches Image 1 & 2 in Sun/Night mode) */}
             {isLoggedIn ? (
               <div className="flex items-center space-x-2 border-l border-slate-800 pl-2.5">
-                
-                {/* Clickable Profile (User Name / Email) -> Opens User Details Modal */}
-                <button
-                  onClick={handleProfileClick}
-                  className="flex items-center space-x-2 p-1.5 rounded-xl hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-all text-left group cursor-pointer"
-                  title="Click to view & edit Profile details"
-                >
-                  <div className="bg-sky-500/20 border border-sky-500/40 p-1.5 rounded-full text-sky-400 group-hover:scale-105 transition-transform">
-                    <User className="h-4 w-4" />
-                  </div>
-                  <div className="hidden sm:block leading-tight">
-                    <span className="font-bold text-xs text-white group-hover:text-sky-400 transition-colors block max-w-[110px] truncate">
-                      {user.name || 'User'}
-                    </span>
-                    <span className="text-[9px] text-slate-400 font-semibold block max-w-[110px] truncate">
-                      {user.email || 'user@health.com'}
-                    </span>
-                  </div>
-                </button>
+                <div className="bg-slate-50 dark:bg-[#0c1325] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-1.5 px-3 flex items-center justify-between gap-3 shadow-sm hover:border-sky-300 dark:hover:border-sky-500/50 transition-all">
+                  <button
+                    onClick={handleProfileClick}
+                    className="flex items-center space-x-2.5 text-left group cursor-pointer"
+                    title="Click to view & edit Profile details"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-sky-100 dark:bg-sky-950/60 border border-sky-300/80 dark:border-sky-500/40 text-sky-500 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <User className="h-5 w-5" />
+                    </div>
+                    <div className="hidden sm:block leading-tight">
+                      <span className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors block max-w-[120px] truncate font-sans">
+                        {user.name || 'User'}
+                      </span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block max-w-[120px] truncate">
+                        {user.email || 'user@health.com'}
+                      </span>
+                    </div>
+                  </button>
 
-                <button
-                  onClick={handleLogout}
-                  className="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-900 rounded-xl transition-colors cursor-pointer"
-                  title={t('nav.logout')}
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
-
+                  <button
+                    onClick={handleLogout}
+                    className="p-1.5 text-slate-700 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer shrink-0"
+                    title={t('nav.logout') || 'Sign Out'}
+                  >
+                    <LogOut className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="hidden sm:flex items-center space-x-2">
@@ -314,24 +312,25 @@ export default function Navbar({ elderlyMode, setElderlyMode }) {
       {mobileMenuOpen && (
         <div className="border-t border-slate-800 bg-slate-950 p-4 space-y-2 animate-fade-in shadow-2xl">
           
-          {/* User Profile Card inside Hamburger for Quick Profile Access */}
+          {/* User Profile Card inside Hamburger (Matches Image 2 in Sun/Night mode) */}
           {isLoggedIn && (
-            <div 
-              onClick={handleProfileClick}
-              className="glass-panel p-3 rounded-2xl border border-sky-500/30 bg-sky-955/40 flex items-center justify-between cursor-pointer mb-3 hover:border-sky-500/60 transition-all"
-            >
-              <div className="flex items-center space-x-2.5">
-                <div className="bg-sky-500/20 p-2 rounded-xl text-sky-400">
+            <div className="bg-slate-50 dark:bg-[#0c1325] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 flex items-center justify-between cursor-pointer mb-3 shadow-sm hover:border-sky-300 dark:hover:border-sky-500/50 transition-all">
+              <div className="flex items-center space-x-3" onClick={handleProfileClick}>
+                <div className="w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-500/40 text-sky-500 dark:text-sky-400 flex items-center justify-center shrink-0">
                   <User className="h-5 w-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-white">{user.name || 'User Profile'}</h4>
-                  <p className="text-[10px] text-slate-400">{user.email}</p>
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white font-sans">{user.name || 'User Profile'}</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{user.email}</p>
                 </div>
               </div>
-              <span className="text-[10px] bg-sky-500/20 text-sky-300 font-bold px-2.5 py-1 rounded-lg border border-sky-500/40">
-                Edit Profile Details →
-              </span>
+              <button
+                onClick={handleLogout}
+                className="p-2 text-slate-700 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer"
+                title="Sign Out"
+              >
+                <LogOut className="h-5 w-5" />
+              </button>
             </div>
           )}
 
@@ -379,7 +378,7 @@ export default function Navbar({ elderlyMode, setElderlyMode }) {
               }`}
             >
               <Sparkles className="h-4 w-4 text-amber-400" />
-              <span>{t('nav.advance') || 'Advance ML'}</span>
+              <span>{t('nav.advance') || 'Advanced Assessment'}</span>
             </Link>
 
             <Link
@@ -402,6 +401,17 @@ export default function Navbar({ elderlyMode, setElderlyMode }) {
             >
               <MapPin className="h-4 w-4 text-red-400" />
               <span>{t('nav.find_care')}</span>
+            </Link>
+
+            <Link
+              to="/donors"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
+                location.pathname === '/donors' ? 'bg-medical-600 text-white' : 'text-slate-200 bg-slate-900/60 hover:bg-slate-900 border border-slate-800'
+              }`}
+            >
+              <Droplet className="h-4 w-4 text-rose-400" />
+              <span>Blood Banks</span>
             </Link>
 
             <Link

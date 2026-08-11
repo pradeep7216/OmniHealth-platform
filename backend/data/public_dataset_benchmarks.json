@@ -1,0 +1,29 @@
+{
+  "evaluatedAt": "2026-08-07T09:52:57.441049",
+  "benchmarks": [
+    {
+      "datasetName": "UCI Cleveland Heart Disease Dataset",
+      "totalRecords": 30,
+      "featuresCount": 13,
+      "accuracy": 100.0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1Score": 100.0,
+      "rocAucScore": "N/A",
+      "cvAccuracyMean": 100.0,
+      "cvAccuracyStd": 0.0
+    },
+    {
+      "datasetName": "Pima Indians Diabetes Dataset",
+      "totalRecords": 30,
+      "featuresCount": 8,
+      "accuracy": 62.5,
+      "precision": 60.42,
+      "recall": 62.5,
+      "f1Score": 60.45,
+      "rocAucScore": 80.0,
+      "cvAccuracyMean": 63.33,
+      "cvAccuracyStd": 19.44
+    }
+  ]
+}

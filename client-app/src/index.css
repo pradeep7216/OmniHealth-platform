@@ -15,9 +15,9 @@ input[type="number"] {
 }
 
 :root {
-  --bg-primary: #070b14;
-  --bg-secondary: #0e1526;
-  --card-bg: rgba(18, 26, 43, 0.92);
+  --bg-primary: #060b17;
+  --bg-secondary: #0c1325;
+  --card-bg: #0c1325;
   --card-border: rgba(255, 255, 255, 0.12);
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
@@ -44,7 +44,7 @@ html.light-theme body,
   color: #0f172a !important;
 }
 
-/* Light Theme Card & Container Overrides */
+/* Light Theme Card & Container Overrides (Sun Mode - Unchanged Clean Light Theme) */
 html.light-theme body .glass-panel,
 [data-theme="light"] body .glass-panel {
   background-color: #ffffff !important;
@@ -53,9 +53,15 @@ html.light-theme body .glass-panel,
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
 }
 
-/* Make all dark slate/gray background containers white */
-html.light-theme body [class*="bg-slate-"],
-[data-theme="light"] body [class*="bg-slate-"],
+/* Make all dark slate/gray/navy background containers white/light-gray in light theme */
+html.light-theme body [class*="bg-slate-"]:not(button),
+[data-theme="light"] body [class*="bg-slate-"]:not(button),
+html.light-theme body .bg-\[\#0b1329\],
+[data-theme="light"] body .bg-\[\#0b1329\],
+html.light-theme body .bg-\[\#0f172a\],
+[data-theme="light"] body .bg-\[\#0f172a\],
+html.light-theme body .bg-\[\#1e293b\],
+[data-theme="light"] body .bg-\[\#1e293b\],
 html.light-theme body .bg-\[\#030712\],
 [data-theme="light"] body .bg-\[\#030712\],
 html.light-theme body .bg-\[\#060b19\],
@@ -72,7 +78,34 @@ html.light-theme body .bg-slate-850,
 [data-theme="light"] body .bg-slate-850,
 html.light-theme body .bg-slate-800,
 [data-theme="light"] body .bg-slate-800 {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+html.light-theme body .bg-\[\#0b1329\],
+[data-theme="light"] body .bg-\[\#0b1329\] {
   background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light-theme body .bg-\[\#0f172a\] *,
+[data-theme="light"] body .bg-\[\#0f172a\] *,
+html.light-theme body .bg-\[\#0b1329\] *,
+[data-theme="light"] body .bg-\[\#0b1329\] * {
+  color: #0f172a;
+}
+html.light-theme body .bg-\[\#0f172a\] .text-slate-400,
+[data-theme="light"] body .bg-\[\#0f172a\] .text-slate-400,
+html.light-theme body .bg-\[\#0b1329\] .text-slate-400,
+[data-theme="light"] body .bg-\[\#0b1329\] .text-slate-400 {
+  color: #64748b !important;
+}
+html.light-theme body .bg-\[\#0f172a\] .text-sky-400,
+[data-theme="light"] body .bg-\[\#0f172a\] .text-sky-400,
+html.light-theme body .bg-\[\#0b1329\] .text-sky-400,
+[data-theme="light"] body .bg-\[\#0b1329\] .text-sky-400 {
+  color: #0284c7 !important;
 }
 
 /* Light Theme Modal Backdrop Overlays (frosty transparent instead of solid white) */
@@ -207,22 +240,36 @@ html.light-theme body .bg-medical-500\/20 span,
   border-color: rgba(2, 132, 199, 0.3) !important;
 }
 
-/* Dark Mode Elevated Surface Classes */
+/* ─────────────────────────────────────────────────────────────
+   NIGHT MODE (DARK THEME) CONTAINER COLOR OVERRIDES (#0c1325)
+   Applied ONLY when Night Mode is active, keeping Sun Mode unchanged.
+   ───────────────────────────────────────────────────────────── */
 body:not(.light-theme) .glass-panel,
-[data-theme="dark"] .glass-panel {
-  background: var(--card-bg) !important;
-  border-color: var(--card-border) !important;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-}
-
+[data-theme="dark"] .glass-panel,
 body:not(.light-theme) .bg-slate-900,
-[data-theme="dark"] .bg-slate-900 {
-  background-color: #121a2b !important;
-}
-
+[data-theme="dark"] .bg-slate-900,
+body:not(.light-theme) .bg-slate-950,
+[data-theme="dark"] .bg-slate-950,
 body:not(.light-theme) .bg-slate-955,
-[data-theme="dark"] .bg-slate-955 {
-  background-color: #0d1322 !important;
+[data-theme="dark"] .bg-slate-955,
+body:not(.light-theme) .bg-slate-850,
+[data-theme="dark"] .bg-slate-850,
+body:not(.light-theme) .bg-\[\#090f22\],
+[data-theme="dark"] .bg-\[\#090f22\],
+body:not(.light-theme) .bg-\[\#0b1329\],
+[data-theme="dark"] .bg-\[\#0b1329\],
+body:not(.light-theme) .bg-\[\#0f172a\],
+[data-theme="dark"] .bg-\[\#0f172a\],
+body:not(.light-theme) .dark\:bg-slate-900,
+[data-theme="dark"] .dark\:bg-slate-900,
+body:not(.light-theme) .dark\:bg-slate-955,
+[data-theme="dark"] .dark\:bg-slate-955,
+body:not(.light-theme) .dark\:bg-slate-950,
+[data-theme="dark"] .dark\:bg-slate-950,
+body:not(.light-theme) .dark\:bg-slate-900\/90,
+[data-theme="dark"] .dark\:bg-slate-900\/90 {
+  background-color: #0c1325 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 body {
@@ -264,13 +311,41 @@ textarea::placeholder {
   opacity: 1 !important;
 }
 
-/* Dropdown option visibility */
+/* Disable scroll wheel value changes & spin arrows on number inputs */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+}
+input[type="number"] {
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
+}
+
+/* Dropdown option visibility & shaping */
 select:not(.nav-select) option {
   background-color: #ffffff !important;
   color: #0f172a !important;
+  padding: 8px 12px !important;
 }
 
 /* Custom scrollbars */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.3);
+  border-radius: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.6);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

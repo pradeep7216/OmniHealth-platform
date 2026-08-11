@@ -10,15 +10,30 @@ export function NotificationProvider({ children }) {
   const [soundEnabled, setSoundEnabled] = useState(() => {
     return localStorage.getItem('whatsapp_sound_enabled') !== 'false';
   });
+  const getInitialTriggeredKeys = () => {
+    try {
+      const val = localStorage.getItem('triggered_reminder_keys');
+      if (val && val !== 'undefined') return JSON.parse(val);
+    } catch (e) {
+      console.error('Error parsing triggered_reminder_keys:', e);
+    }
+    return [];
+  };
 
-  const triggeredKeysRef = useRef(new Set(JSON.parse(localStorage.getItem('triggered_reminder_keys') || '[]')));
+  const triggeredKeysRef = useRef(new Set(getInitialTriggeredKeys()));
 
   useEffect(() => {
     localStorage.setItem('whatsapp_sound_enabled', soundEnabled);
   }, [soundEnabled]);
 
   const toggleSound = useCallback(() => {
-    setSoundEnabled((prev) => !prev);
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) {
+        playWhatsAppNotificationSound();
+      }
+      return next;
+    });
   }, []);
 
   const triggerSound = useCallback(() => {
@@ -51,9 +66,11 @@ export function NotificationProvider({ children }) {
         setActiveNotification(newNotif);
       });
 
-      // Trigger desktop OS notification
-      triggerBrowserNotification(newNotif.sender, {
-        body: newNotif.message,
+      // Trigger desktop / mobile OS native notification
+      triggerBrowserNotification(data.title || data.sender, {
+        body: data.message,
+        speechText: data.speechText || (data.type === 'medicine' ? `Attention! ${data.title || 'Take your scheduled medicine dose now.'}` : undefined),
+        tag: data.tag || `notif_${Date.now()}`,
       });
     },
     [soundEnabled]
@@ -63,39 +80,103 @@ export function NotificationProvider({ children }) {
     setActiveNotification((current) => (current?.id === id ? null : current));
   }, []);
 
-  // --- Real-time Background Medicine Reminder Alarm Engine ---
-  const checkReminders = useCallback(async () => {
-    const token = localStorage.getItem('token');
-    if (!token) return;
+  const requestNotificationPermission = useCallback(async () => {
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      const perm = await Notification.requestPermission();
+      return perm;
+    }
+    return 'denied';
+  }, []);
 
+  // Helper to ultra-robustly parse any time string ("06:2534PM", "06:25 PM", "14:25", "2:30pm", "06:25:30 PM") into total minutes from midnight
+  const parseTimeToMinutes = (timeStr) => {
+    if (!timeStr) return null;
+    const clean = String(timeStr).trim().toUpperCase();
+
+    // Match hour (1-2 digits) and minute (2 digits)
+    const match = clean.match(/(\d{1,2})[:.](\d{2})/);
+    if (!match) return null;
+
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+
+    const hasPM = clean.includes('PM');
+    const hasAM = clean.includes('AM');
+
+    if (hasPM && hours < 12) hours += 12;
+    if (hasAM && hours === 12) hours = 0;
+
+    if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+
+    return hours * 60 + minutes;
+  };
+
+  // Helper to normalize any date string (DD-MM-YYYY, DD/MM/YYYY, YYYY-MM-DD) to ISO format (YYYY-MM-DD) for accurate date comparisons
+  const normalizeDateToISO = (dStr) => {
+    if (!dStr) return null;
+    const str = String(dStr).trim();
+    // Match DD-MM-YYYY or DD/MM/YYYY
+    const matchDDMM = str.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+    if (matchDDMM) {
+      return `${matchDDMM[3]}-${matchDDMM[2]}-${matchDDMM[1]}`;
+    }
+    // Match YYYY-MM-DD
+    const matchYYYYMM = str.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
+    if (matchYYYYMM) {
+      return `${matchYYYYMM[1]}-${matchYYYYMM[2]}-${matchYYYYMM[3]}`;
+    }
+    return str;
+  };
+
+  const cachedRemindersRef = useRef([]);
+
+  const syncRemindersCache = useCallback(async () => {
     try {
-      const remData = await api.getReminders().catch(() => []);
-      if (!Array.isArray(remData) || remData.length === 0) return;
+      const rawUser = localStorage.getItem('user');
+      let userIdKey = 'guest_default_user';
+      if (rawUser && rawUser !== 'undefined') {
+        try {
+          const parsedUser = JSON.parse(rawUser);
+          if (parsedUser && (parsedUser.email || parsedUser.id)) {
+            userIdKey = parsedUser.email || parsedUser.id;
+          }
+        } catch (e) {}
+      }
+
+      const token = localStorage.getItem('token');
+      let remData = [];
+      if (token) {
+        remData = await api.getReminders().catch(() => []);
+      }
+      const localRem = JSON.parse(localStorage.getItem(`local_medicine_reminders_${userIdKey}`) || '[]');
+
+      const mergedMap = new Map();
+      (Array.isArray(remData) ? remData : []).forEach(r => mergedMap.set(r.id || r.name, r));
+      (Array.isArray(localRem) ? localRem : []).forEach(r => {
+        if (!mergedMap.has(r.id || r.name)) mergedMap.set(r.id || r.name, r);
+      });
+      cachedRemindersRef.current = Array.from(mergedMap.values());
+    } catch (e) {}
+  }, []);
+
+  // --- Real-time Background Medicine Reminder Alarm Engine ---
+  const checkReminders = useCallback(() => {
+    try {
+      const allReminders = cachedRemindersRef.current;
+      if (!Array.isArray(allReminders) || allReminders.length === 0) return;
 
       const now = new Date();
-      const dateStr = now.toISOString().split('T')[0]; // "2026-07-24"
+      const todayStr = now.toISOString().split('T')[0]; // "2026-08-10"
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-      // Generate all current time variants
-      const hours24 = now.getHours();
-      const minutes = now.getMinutes();
-      const minsPadded = minutes < 10 ? `0${minutes}` : `${minutes}`;
-      const period = hours24 >= 12 ? 'PM' : 'AM';
-      const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
-      const hours12Padded = hours12 < 10 ? `0${hours12}` : `${hours12}`;
-      const hours24Padded = hours24 < 10 ? `0${hours24}` : `${hours24}`;
+      allReminders.forEach((rem) => {
+        const normStart = normalizeDateToISO(rem.startDate);
+        const normEnd = normalizeDateToISO(rem.endDate);
 
-      const timeVariants = [
-        `${hours12Padded}:${minsPadded} ${period}`,
-        `${hours12}:${minsPadded} ${period}`,
-        `${hours12Padded}:${minsPadded}${period}`,
-        `${hours12}:${minsPadded}${period}`,
-        `${hours12Padded}:${minsPadded} ${period.toLowerCase()}`,
-        `${hours12}:${minsPadded} ${period.toLowerCase()}`,
-        `${hours24Padded}:${minsPadded}`,
-        `${hours24}:${minsPadded}`,
-      ].map((t) => t.toUpperCase());
+        // Enforce active date range: ring every day from startDate to endDate
+        if (normStart && todayStr < normStart) return; // Future schedule (hasn't started yet)
+        if (normEnd && todayStr > normEnd) return;     // Expired schedule (past end date)
 
-      remData.forEach((rem) => {
         const times = Array.isArray(rem.times)
           ? rem.times
           : typeof rem.times === 'string'
@@ -103,9 +184,10 @@ export function NotificationProvider({ children }) {
           : [];
 
         times.forEach((t) => {
-          const cleanTime = String(t).trim().toUpperCase();
-          if (timeVariants.includes(cleanTime)) {
-            const triggerKey = `${rem.id || rem.name}_${cleanTime}_${dateStr}`;
+          const remMinutes = parseTimeToMinutes(t);
+          if (remMinutes !== null && remMinutes === currentMinutes) {
+            // Keyed by todayStr so it rings EVERY DAY across the entire course range
+            const triggerKey = `${rem.id || rem.name}_${remMinutes}_${todayStr}`;
 
             if (!triggeredKeysRef.current.has(triggerKey)) {
               triggeredKeysRef.current.add(triggerKey);
@@ -115,14 +197,16 @@ export function NotificationProvider({ children }) {
               if (arr.length > 200) arr.shift(); // keep last 200 keys
               localStorage.setItem('triggered_reminder_keys', JSON.stringify(arr));
 
-              // Ring notification chime and show popup banner
+              // Ring notification chime, voice alert, and show OS device push popup
               showNotification({
-                sender: 'Medicine Schedule Alert',
-                title: `Dose Due: ${rem.name} ${rem.dosage || ''}`,
-                message: `Time to take your scheduled dose (${t}). Instructions: ${rem.notes || 'Take now with water'}`,
+                sender: '💊 Smart Health Reminder',
+                title: `Medicine Reminder: ${rem.name} (${rem.dosage || 'Scheduled Dose'})`,
+                message: `Time: ${t} — Take your scheduled medicine dose now. Active Course: ${rem.startDate || todayStr} to ${rem.endDate || todayStr}. Notes: ${rem.notes || 'Take post-meal with water.'}`,
                 type: 'medicine',
                 link: '/dashboard',
-                duration: 8000,
+                duration: 12000,
+                speechText: `Attention! Scheduled medicine dose due now for ${rem.name}, ${rem.dosage || '1 tablet'}. Please take your medication.`,
+                tag: `med_${rem.id || 'schedule'}_${todayStr}_${remMinutes}`
               });
             }
           }
@@ -133,16 +217,18 @@ export function NotificationProvider({ children }) {
     }
   }, [showNotification]);
 
-  // Check every 5 seconds for matching reminder schedule
+  // Sync cache on load and event listeners, check clock every second without network requests
   useEffect(() => {
-    checkReminders();
-    const interval = setInterval(checkReminders, 5000);
-    window.addEventListener('reminders_updated', checkReminders);
+    syncRemindersCache();
+    const interval = setInterval(checkReminders, 1000);
+    window.addEventListener('reminders_updated', syncRemindersCache);
+    window.addEventListener('storage', syncRemindersCache);
     return () => {
       clearInterval(interval);
-      window.removeEventListener('reminders_updated', checkReminders);
+      window.removeEventListener('reminders_updated', syncRemindersCache);
+      window.removeEventListener('storage', syncRemindersCache);
     };
-  }, [checkReminders]);
+  }, [syncRemindersCache, checkReminders]);
 
 
   // Preset quick triggers for testing
@@ -185,6 +271,7 @@ export function NotificationProvider({ children }) {
         activeNotification,
         showNotification,
         dismissNotification,
+        requestNotificationPermission,
         soundEnabled,
         toggleSound,
         triggerSound,

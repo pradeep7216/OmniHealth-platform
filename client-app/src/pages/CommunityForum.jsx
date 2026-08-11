@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { api } from '../utils/api';
+import CustomSelect from '../components/CustomSelect';
 import { MessageSquare, ShieldCheck, Heart, User, Send, Plus, Filter } from 'lucide-react';
 
 const CATEGORIES = [
@@ -12,36 +14,86 @@ const CATEGORIES = [
 
 export default function CommunityForum() {
   const [selectedCategory, setSelectedCategory] = useState('All Topics');
-  const [posts, setPosts] = useState([
-    {
-      id: 'post-1',
-      author: 'Dr. Ananya Sharma',
-      role: 'Verified Doctor',
-      isVerifiedDoctor: true,
-      category: 'Cardiovascular & Heart Health',
-      title: 'Understanding Early Symptoms of Hypertensive Crisis',
-      content: 'If you experience sudden severe headaches accompanied by blurred vision or chest discomfort, monitor blood pressure immediately and seek emergency medical guidance.',
-      likes: 24,
-      comments: [
-        { id: 'c1', author: 'Rahul M.', content: 'Thank you Doctor, this clarification is very helpful.', timestamp: '2 hours ago' }
-      ],
-      createdAt: '1 day ago'
-    },
-    {
-      id: 'post-2',
-      author: 'Vikram R.',
-      role: 'Patient',
-      isVerifiedDoctor: false,
-      category: 'Diabetes & Metabolic Health',
-      title: 'Tips for Managing Fasting Sugar Levels Naturally',
-      content: 'What daily habits or evening meal timings have helped you stabilize morning blood sugar levels?',
-      likes: 15,
-      comments: [
-        { id: 'c2', author: 'Dr. Rajesh Kumar', isVerifiedDoctor: true, content: 'Aim for dinner 3 hours prior to sleep and incorporate a 15-minute light post-dinner walk.', timestamp: '3 hours ago' }
-      ],
-      createdAt: '2 days ago'
-    }
-  ]);
+  const [posts, setPosts] = useState(() => {
+    try {
+      const saved = localStorage.getItem('forumPosts');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return [
+      {
+        id: 'post-1',
+        author: 'Dr. Ananya Sharma',
+        role: 'Verified Doctor',
+        isVerifiedDoctor: true,
+        category: 'Cardiovascular & Heart Health',
+        title: 'Understanding Early Symptoms of Hypertensive Crisis',
+        content: 'If you experience sudden severe headaches accompanied by blurred vision or chest discomfort, monitor blood pressure immediately and seek emergency medical guidance.',
+        likes: 24,
+        comments: [
+          { id: 'c1', author: 'Rahul M.', content: 'Thank you Doctor, this clarification is very helpful.', timestamp: '2 hours ago' }
+        ],
+        createdAt: '1 day ago'
+      },
+      {
+        id: 'post-2',
+        author: 'Dr. Swaminathan',
+        role: 'Verified Doctor',
+        isVerifiedDoctor: true,
+        category: 'Diabetes & Metabolic Health',
+        title: 'Glycemic Index & Managing Fasting Glucose Baseline',
+        content: 'Aim for dinner 3 hours prior to sleep and incorporate a 15-minute light post-dinner walk. Replacing refined white rice with low-GI millets (Ragi, Bajra) stabilizes morning glucose spikes.',
+        likes: 31,
+        comments: [
+          { id: 'c2', author: 'Vikram R.', isVerifiedDoctor: false, content: 'Swapping white rice for Ragi lowered my fasting sugar from 135 to 102 mg/dL in 3 weeks!', timestamp: '5 hours ago' }
+        ],
+        createdAt: '2 days ago'
+      },
+      {
+        id: 'post-3',
+        author: 'Dr. Kavitha Ramesh',
+        role: 'Verified Doctor',
+        isVerifiedDoctor: true,
+        category: 'Nutrition & Diet Guidance',
+        title: 'South Indian Whole Grain & Clinical Dietary Protocols',
+        content: 'Incorporate Ragi, Foxtail Millet, and fresh Moringa leaves (Murungai Keerai) daily. Keeping daily sodium under 1,500mg (DASH diet) and fiber at 25-30g protects arterial walls and supports gut microbiome.',
+        likes: 42,
+        comments: [
+          { id: 'c3', author: 'Suresh Kumar', content: 'Dr. Kavitha, how often should Moringa tea or boiled keerai be consumed per week?', timestamp: '1 hour ago' },
+          { id: 'c4', author: 'Dr. Kavitha Ramesh', isVerifiedDoctor: true, content: 'Consuming fresh Moringa leaves 3 to 4 times a week as a soup or side dish provides optimal antioxidant benefits.', timestamp: '30 mins ago' }
+        ],
+        createdAt: '3 hours ago'
+      },
+      {
+        id: 'post-4',
+        author: 'Dr. Rithvik Varma',
+        role: 'Verified Doctor',
+        isVerifiedDoctor: true,
+        category: 'Mental Wellness & Sleep',
+        title: 'Circadian Rhythm Alignment & 4-7-8 Diaphragmatic Breathing',
+        content: 'Maintaining a consistent sleep schedule (in bed before 10:00 PM) and avoiding blue light screen exposure 1 hour prior to sleep regulates evening melatonin release. Practice 10-15 minutes of diaphragmatic breathing to lower cortisol.',
+        likes: 38,
+        comments: [
+          { id: 'c5', author: 'Priya N.', content: 'The 4-7-8 breathing technique completely eliminated my tension headaches before bed!', timestamp: '4 hours ago' }
+        ],
+        createdAt: '5 hours ago'
+      },
+      {
+        id: 'post-5',
+        author: 'Dr. Sitaraman Iyer',
+        role: 'Verified Doctor',
+        isVerifiedDoctor: true,
+        category: 'General Preventive Care',
+        title: 'Essential Annual Clinical Screening Checklist for Adults',
+        content: 'Schedule annual lipid profiles, fasting blood sugar (FBS), HbA1c, and renal function panels (KFT). Baseline tracking detects pre-hypertension, prediabetes, and silent renal filtration changes early.',
+        likes: 29,
+        comments: [
+          { id: 'c6', author: 'Anita S.', content: 'Very informative! How often should blood pressure baseline be checked at home?', timestamp: '2 hours ago' },
+          { id: 'c7', author: 'Dr. Sitaraman Iyer', isVerifiedDoctor: true, content: 'For adults over 30, checking resting BP once every two weeks in a quiet environment is ideal.', timestamp: '1 hour ago' }
+        ],
+        createdAt: '1 day ago'
+      }
+    ];
+  });
 
   const [newTitle, setNewTitle] = useState('');
   const [newCategory, setNewCategory] = useState('General Preventive Care');
@@ -49,7 +101,13 @@ export default function CommunityForum() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [commentInput, setCommentInput] = useState({});
 
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  let user = {};
+  try {
+    const val = localStorage.getItem('user');
+    if (val && val !== 'undefined') user = JSON.parse(val);
+  } catch (e) {
+    console.error('Error parsing user from localStorage:', e);
+  }
 
   const handleCreatePost = (e) => {
     e.preventDefault();
@@ -237,15 +295,11 @@ export default function CommunityForum() {
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-400 block">Category:</label>
-              <select
+              <CustomSelect
+                options={CATEGORIES.filter(c => c !== 'All Topics').map(c => ({ value: c, label: c }))}
                 value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value)}
-                className="w-full bg-slate-955 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white outline-none"
-              >
-                {CATEGORIES.filter(c => c !== 'All Topics').map(c => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+                onChange={(val) => setNewCategory(val)}
+              />
             </div>
 
             <div className="space-y-1">

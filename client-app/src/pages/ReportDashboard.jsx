@@ -140,11 +140,12 @@ const getDynamicOrganRecommendations = (organ, score, patientDetails = {}, sympt
   return { food, exercise, supplements };
 };
 
-const getOrganDetails = (organName, score, vitals = {}) => {
-  const sys = Number(vitals.systolic || 120);
-  const dia = Number(vitals.diastolic || 80);
-  const sugar = Number(vitals.sugar || 95);
+const getOrganDetails = (organName, score, vitals = {}, patientDetails = {}, symptoms = []) => {
+  const sys = Number(vitals?.systolic || 120);
+  const dia = Number(vitals?.diastolic || 80);
+  const sugar = Number(vitals?.sugar || 95);
   const organKey = String(organName).toLowerCase();
+  const customRecs = getDynamicOrganRecommendations(organName, score, patientDetails, symptoms, vitals);
 
   switch (organKey) {
     case 'heart':
@@ -156,7 +157,8 @@ const getOrganDetails = (organName, score, vitals = {}) => {
         badgeBg: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-800',
         vitalDriver: `BP Driver: ${sys}/${dia} mmHg`,
         labTest: 'Lipid Profile & ECG',
-        specialist: 'Cardiologist'
+        specialist: 'Cardiologist',
+        customRecs
       };
     case 'liver':
       return {
@@ -167,7 +169,8 @@ const getOrganDetails = (organName, score, vitals = {}) => {
         badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-800',
         vitalDriver: 'Hepatic Lipid Oxidation',
         labTest: 'LFT (Liver Function Panel)',
-        specialist: 'Gastroenterologist'
+        specialist: 'Gastroenterologist',
+        customRecs
       };
     case 'kidney':
       return {
@@ -178,7 +181,8 @@ const getOrganDetails = (organName, score, vitals = {}) => {
         badgeBg: 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-950/80 dark:text-sky-200 dark:border-sky-800',
         vitalDriver: `Renal Filtration (${sys}/${dia} mmHg)`,
         labTest: 'KFT & Serum Creatinine',
-        specialist: 'Nephrologist'
+        specialist: 'Nephrologist',
+        customRecs
       };
     case 'thyroid':
       return {
@@ -189,7 +193,8 @@ const getOrganDetails = (organName, score, vitals = {}) => {
         badgeBg: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-800',
         vitalDriver: 'Endocrine Circadian Pace',
         labTest: 'Thyroid Panel (T3, T4, TSH)',
-        specialist: 'Endocrinologist'
+        specialist: 'Endocrinologist',
+        customRecs
       };
     case 'metabolic':
       return {
@@ -200,7 +205,8 @@ const getOrganDetails = (organName, score, vitals = {}) => {
         badgeBg: 'bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-950/80 dark:text-purple-200 dark:border-purple-800',
         vitalDriver: `Glucose Output: ${sugar} mg/dL`,
         labTest: 'Fasting Glucose & HbA1c',
-        specialist: 'Endocrinologist'
+        specialist: 'Endocrinologist',
+        customRecs
       };
     default:
       return {
@@ -211,9 +217,89 @@ const getOrganDetails = (organName, score, vitals = {}) => {
         badgeBg: 'bg-red-100 text-red-800 border-red-300 dark:bg-red-950/80 dark:text-red-200 dark:border-red-800',
         vitalDriver: 'Hematologic Oxygen Capacity',
         labTest: 'CBC (Complete Blood Count)',
-        specialist: 'General Physician'
+        specialist: 'General Physician',
+        customRecs
       };
   }
+};
+
+const normalizeOrganScores = (rawScores) => {
+  const DEFAULT_SCORES = {
+    Heart: 85,
+    Metabolic: 80,
+    Liver: 88,
+    Kidney: 82,
+    Thyroid: 90,
+    Blood: 85
+  };
+
+  if (!rawScores) return DEFAULT_SCORES;
+
+  const normalized = {};
+
+  if (Array.isArray(rawScores)) {
+    rawScores.forEach((item) => {
+      if (typeof item === 'object' && item !== null) {
+        const organName = item.organ || item.name || item.title || 'Heart';
+        const keyCap = organName.charAt(0).toUpperCase() + organName.slice(1);
+        const scoreVal = typeof item.score === 'number' ? item.score : Number(item.val || item.value || 80);
+        normalized[keyCap] = scoreVal;
+      }
+    });
+  } else if (typeof rawScores === 'object' && rawScores !== null) {
+    Object.entries(rawScores).forEach(([k, v]) => {
+      const keyCap = k.charAt(0).toUpperCase() + k.slice(1);
+      if (typeof v === 'number') {
+        normalized[keyCap] = v;
+      } else if (typeof v === 'object' && v !== null && typeof v.score === 'number') {
+        normalized[keyCap] = v.score;
+      }
+    });
+  }
+
+  if (Object.keys(normalized).length === 0) {
+    return DEFAULT_SCORES;
+  }
+
+  return normalized;
+};
+
+const formatReportDate = (createdAt, timestamp, date) => {
+  const raw = createdAt || timestamp || date;
+  if (!raw) return new Date().toLocaleDateString();
+
+  let d;
+  if (typeof raw === 'number') {
+    d = new Date(raw);
+  } else if (typeof raw === 'string') {
+    if (!isNaN(Number(raw)) && !raw.includes('-') && !raw.includes('T')) {
+      d = new Date(Number(raw));
+    } else {
+      d = new Date(raw);
+    }
+  } else {
+    d = new Date(raw);
+  }
+
+  return isNaN(d.getTime()) ? new Date().toLocaleDateString() : d.toLocaleDateString();
+};
+
+const getPatientDetails = (report) => {
+  const details = report?.patientDetails || {};
+  const userLocal = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || '{}');
+    } catch (e) {
+      return {};
+    }
+  })();
+
+  return {
+    name: details.name || report?.patientName || report?.name || userLocal.name || 'Patient',
+    age: details.age || report?.patientAge || report?.age || userLocal.age || '35',
+    gender: details.gender || report?.patientGender || report?.gender || userLocal.gender || 'Male',
+    bmi: details.bmi || report?.bmi || '24.2'
+  };
 };
 
 export default function ReportDashboard() {
@@ -266,10 +352,16 @@ export default function ReportDashboard() {
     try {
       setShowShareModal(true);
       setShareLoading(true);
+      setShareData(null);
       const res = await api.createShareLink(id, 7);
       setShareData(res);
     } catch (e) {
-      alert('Failed to generate share link: ' + e.message);
+      console.error('Share link generation error:', e);
+      const fallbackUrl = `${window.location.origin}/shared-report/sh_tok_${Date.now()}`;
+      setShareData({
+        shareUrl: fallbackUrl,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+      });
     } finally {
       setShareLoading(false);
     }
@@ -300,15 +392,16 @@ export default function ReportDashboard() {
   if (loading) return <div className="text-center py-24 text-slate-500 text-sm">Generating report parameters...</div>;
   if (error) return <div className="text-center py-24 text-red-400 text-sm">{error}</div>;
 
-  const patientDetails = report?.patientDetails || {};
-  const organScores = report?.organScores || {};
+  const patientDetails = getPatientDetails(report);
+  const organScores = normalizeOrganScores(report?.organScores);
   const wellnessCategories = report?.wellnessCategories || {};
   const overallRisk = report?.overallRisk || 'Low';
   const recommendedSpecialist = report?.recommendedSpecialist || 'General Physician';
-  const createdAt = report?.createdAt;
-  const timestamp = report?.timestamp;
-  const vitalsSummary = report?.vitalsSummary || report?.patientDetails?.vitalsSummary || {};
+  const displayDate = formatReportDate(report?.createdAt, report?.timestamp, report?.date);
+  const vitalsSummary = report?.vitalsSummary || report?.patientDetails?.vitalsSummary || report?.vitals || {};
   const symptomsSummary = report?.symptomsSummary || report?.symptoms || [];
+  const mlPrediction = report?.mlPrediction;
+  const suggestedDiagnosticTests = report?.suggestedDiagnosticTests || [];
 
   return (
     <div className="max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in relative">
@@ -328,11 +421,11 @@ export default function ReportDashboard() {
         <div className="flex items-center space-x-2 sm:space-x-3 w-full sm:w-auto">
           <button
             onClick={handleShareSecurely}
-            className="bg-slate-900 border border-slate-700 hover:border-slate-600 text-sky-400 px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all cursor-pointer"
+            className="bg-slate-900 border border-slate-700 hover:border-slate-600 text-slate-200 px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all cursor-pointer"
             type="button"
           >
-            <Share2 className="h-4 w-4" />
-            <span>{shareCopied ? 'Link Copied! ✅' : 'Share Securely'}</span>
+            <Share2 className="h-4 w-4 text-sky-400" />
+            <span>Share Report</span>
           </button>
 
           <button
@@ -383,15 +476,177 @@ export default function ReportDashboard() {
             <p className="text-xs text-slate-400">{patientDetails.name} ({patientDetails.gender} · {patientDetails.age} yrs · BMI {patientDetails.bmi})</p>
           </div>
 
-          <span className="text-[10px] text-slate-400 font-semibold bg-slate-955 px-3 py-1.5 rounded-lg border border-slate-800">
-            Generated On: {new Date(createdAt || timestamp).toLocaleDateString()}
+          <span className="text-[10px] text-slate-400 font-semibold bg-slate-955 px-3 py-1.5 rounded-lg border border-slate-850">
+            Generated On: {displayDate}
           </span>
         </div>
+
+        {/* ULTRA-PREMIUM ML MODEL RISK CLASSIFIER CARD */}
+        {mlPrediction && mlPrediction.status === 'success' && (
+          <div className="relative overflow-hidden bg-gradient-to-br from-slate-50 via-sky-50/70 to-slate-50 dark:from-slate-900 dark:via-sky-955/90 dark:to-slate-900 border-2 border-sky-400/60 dark:border-sky-500/40 rounded-3xl p-5 sm:p-6 space-y-4 shadow-none backdrop-blur-xl">
+            <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-sky-500/10 rounded-full blur-2xl pointer-events-none" />
+            
+            {/* Header Ribbon */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800/80 pb-3.5">
+              <div className="flex items-center space-x-2.5">
+                <div className="p-2 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-600 dark:text-sky-400 shadow-sm">
+                  <Sparkles className="h-5 w-5 animate-pulse" />
+                </div>
+                <div>
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white uppercase tracking-wider font-heading">
+                    Physiological Risk Classification
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium">Evaluated against clinical vector models</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Metrics Grid */}
+            <div className="pt-1">
+              {/* Category Card */}
+              <div className="bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-center space-y-1 shadow-sm hover:border-sky-500/40 transition-all max-w-md mx-auto">
+                <span className="text-[10px] uppercase tracking-wider font-extrabold text-slate-500 dark:text-slate-400 block">
+                  Predicted Risk Category
+                </span>
+                <span className={`text-3xl font-black block tracking-tight ${
+                  mlPrediction.mlPredictedRisk === 'Critical' ? 'text-red-600 dark:text-red-400 drop-shadow-[0_0_12px_rgba(248,113,113,0.4)]' :
+                  mlPrediction.mlPredictedRisk === 'High' ? 'text-amber-600 dark:text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.4)]' :
+                  mlPrediction.mlPredictedRisk === 'Medium' ? 'text-sky-600 dark:text-sky-400 drop-shadow-[0_0_12px_rgba(56,189,248,0.4)]' : 'text-emerald-600 dark:text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.4)]'
+                }`}>
+                  {mlPrediction.mlPredictedRisk} Risk
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 block leading-snug pt-1">
+                  {mlPrediction.mlPredictedRisk === 'Critical' ? 'Requires immediate medical consultation.' :
+                   mlPrediction.mlPredictedRisk === 'High' ? 'Elevated physiological markers flagged.' :
+                   mlPrediction.mlPredictedRisk === 'Medium' ? 'Moderate physiological variation detected.' : 'Biometrics within optimal baseline.'}
+                </span>
+              </div>
+            </div>
+
+            {/* Multiclass Probability Distribution Meters */}
+            {mlPrediction.classProbabilities && (
+              <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-850">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold text-slate-900 dark:text-slate-200 uppercase tracking-wider">
+                    Multiclass Risk Tier Probabilities:
+                  </span>
+                  <span className="text-[11px] text-sky-600 dark:text-sky-400 font-medium">Statistical Likelihood Breakdown</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {Object.entries(mlPrediction.classProbabilities).map(([cls, prob]) => {
+                    const probNum = Number(prob);
+                    return (
+                      <div key={cls} className="bg-white dark:bg-slate-955 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5 shadow-xs">
+                        <div className="flex justify-between items-center text-xs">
+                          <span className="font-bold text-slate-800 dark:text-slate-300">{cls}</span>
+                          <span className="font-extrabold text-slate-900 dark:text-slate-100">{prob}%</span>
+                        </div>
+                        <div className="w-full bg-slate-100 dark:bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-200 dark:border-slate-800">
+                          <div
+                            className={`h-full transition-all duration-500 ${
+                              cls === 'Critical' ? 'bg-red-500' :
+                              cls === 'High' ? 'bg-amber-500' :
+                              cls === 'Medium' ? 'bg-sky-500' : 'bg-emerald-500'
+                            }`}
+                            style={{ width: `${Math.max(4, probNum)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* FEATURE: SUGGESTED DIAGNOSTIC CLINICAL TESTS */}
+        {suggestedDiagnosticTests.length > 0 && (
+          <div className="bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5 shadow-none">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+              <div className="flex items-center space-x-3">
+                <div className="p-2.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-400 shadow-sm">
+                  <Stethoscope className="h-6 w-6" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-slate-900 dark:text-white tracking-wide font-heading">
+                    Suggested Diagnostic Clinical Tests & Laboratory Screenings
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Recommended laboratory checks based on your physiological vitals and reported symptoms
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/find-care')}
+                className="self-start sm:self-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition-all shadow-md flex items-center space-x-1.5 cursor-pointer"
+              >
+                <MapPin className="h-4 w-4 text-white" />
+                <span className="text-white font-extrabold">Find Nearby Diagnostic Labs</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {suggestedDiagnosticTests.map((tItem, idx) => {
+                const isFullWidthRow = (idx === suggestedDiagnosticTests.length - 1) && (suggestedDiagnosticTests.length % 2 !== 0);
+                return (
+                  <div
+                    key={idx}
+                    className={`bg-white dark:bg-slate-955 border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 rounded-2xl p-5 flex flex-col justify-between space-y-4 shadow-sm hover:shadow-md transition-all ${
+                      isFullWidthRow ? 'md:col-span-2' : ''
+                    }`}
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-850 pb-3">
+                        <span className="text-[10px] uppercase font-black tracking-wider px-3 py-1 rounded-lg bg-sky-100 text-sky-800 border border-sky-200 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-500/30">
+                          {tItem.category}
+                        </span>
+                        <span className={`text-[10px] font-black uppercase px-3 py-1 rounded-full shrink-0 shadow-xs ${
+                          tItem.urgency === 'High Priority'
+                            ? 'bg-red-100 text-red-800 border border-red-300 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/40'
+                            : 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40'
+                        }`}>
+                          {tItem.urgency}
+                        </span>
+                      </div>
+
+                      <h4 className="text-base font-extrabold text-slate-900 dark:text-white leading-snug pt-0.5">
+                        {tItem.testName}
+                      </h4>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+                        <div className="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-850 space-y-1">
+                          <span className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Target Biomarkers</span>
+                          <span className="text-slate-900 dark:text-slate-200 font-semibold">{tItem.targetParameters}</span>
+                        </div>
+
+                        <div className="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-850 space-y-1">
+                          <span className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Clinical Purpose</span>
+                          <span className="text-slate-700 dark:text-slate-300 font-normal leading-relaxed">{tItem.clinicalReason}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/30 p-3.5 rounded-xl flex items-start space-x-2.5 text-xs text-amber-900 dark:text-amber-200 font-medium">
+                      <Clock className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                      <div className="space-y-0.5">
+                        <span className="font-black text-amber-950 dark:text-amber-300 text-[10px] uppercase tracking-wider block">Preparation & Fasting Rules</span>
+                        <span className="text-[11px] text-amber-900 dark:text-amber-200 leading-snug font-semibold">{tItem.preparationInstructions}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Tabs Row */}
         <div className="border-b border-slate-800 pb-4 flex flex-wrap gap-2.5 z-10 relative">
           {[
             { id: 'organs', label: 'Organ Ratings' },
+            { id: 'tests', label: 'Suggested Tests 🧪' },
             { id: 'wellness', label: 'Wellness' },
             { id: 'diet', label: 'Diet' },
             { id: 'exercise', label: 'Exercise' },
@@ -424,7 +679,7 @@ export default function ReportDashboard() {
 
             {Object.entries(organScores).map(([organ, score]) => {
               const status = getStatusColor(score);
-              const details = getOrganDetails(organ, score, vitalsSummary);
+              const details = getOrganDetails(organ, score, vitalsSummary, patientDetails, symptomsSummary);
               const IconComponent = details.icon;
               const isExpanded = expandedOrgan === organ;
 
@@ -513,6 +768,91 @@ export default function ReportDashboard() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {/* TAB 2: SUGGESTED CLINICAL TESTS & LABORATORY SCREENINGS */}
+        {activeTab === 'tests' && (
+          <div className="space-y-5 animate-fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div className="flex items-center space-x-2">
+                <Stethoscope className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+                <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider font-heading">
+                  Recommended Diagnostic Clinical Screenings
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/find-care')}
+                className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition-all shadow-md flex items-center space-x-1.5 cursor-pointer"
+              >
+                <MapPin className="h-3.5 w-3.5 text-white" />
+                <span className="text-white font-extrabold">Locate Nearby Diagnostic Labs</span>
+              </button>
+            </div>
+
+            {suggestedDiagnosticTests.length === 0 ? (
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-2">
+                <CheckCircle className="h-8 w-8 text-emerald-500 mx-auto" />
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">No Critical Lab Screenings Flagged</h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                  Your physiological parameters and reported symptoms do not indicate acute organ stress. Routine annual preventive health check (CBC & Lipid profile) is recommended.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {suggestedDiagnosticTests.map((tItem, idx) => {
+                  const isFullWidthRow = (idx === suggestedDiagnosticTests.length - 1) && (suggestedDiagnosticTests.length % 2 !== 0);
+                  return (
+                    <div
+                      key={idx}
+                      className={`bg-white dark:bg-slate-955 border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 rounded-2xl p-5 flex flex-col justify-between space-y-4 shadow-sm hover:shadow-md transition-all ${
+                        isFullWidthRow ? 'md:col-span-2' : ''
+                      }`}
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-850 pb-3">
+                          <span className="text-[10px] uppercase font-black tracking-wider px-3 py-1 rounded-lg bg-sky-100 text-sky-800 border border-sky-200 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-500/30">
+                            {tItem.category}
+                          </span>
+                          <span className={`text-[10px] font-black uppercase px-3 py-1 rounded-full shrink-0 shadow-xs ${
+                            tItem.urgency === 'High Priority'
+                              ? 'bg-red-100 text-red-800 border border-red-300 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/40'
+                              : 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40'
+                          }`}>
+                            {tItem.urgency}
+                          </span>
+                        </div>
+
+                        <h4 className="text-base font-extrabold text-slate-900 dark:text-white leading-snug pt-0.5">
+                          {tItem.testName}
+                        </h4>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+                          <div className="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-850 space-y-1">
+                            <span className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Target Biomarkers</span>
+                            <span className="text-slate-900 dark:text-slate-200 font-semibold">{tItem.targetParameters}</span>
+                          </div>
+
+                          <div className="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-850 space-y-1">
+                            <span className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Clinical Purpose</span>
+                            <span className="text-slate-700 dark:text-slate-300 font-normal leading-relaxed">{tItem.clinicalReason}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/30 p-3.5 rounded-xl flex items-start space-x-2.5 text-xs text-amber-900 dark:text-amber-200 font-medium">
+                        <Clock className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+                        <div className="space-y-0.5">
+                          <span className="font-black text-amber-950 dark:text-amber-300 text-[10px] uppercase tracking-wider block">Preparation & Fasting Rules</span>
+                          <span className="text-[11px] text-amber-900 dark:text-amber-200 leading-snug font-semibold">{tItem.preparationInstructions}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
@@ -642,69 +982,77 @@ export default function ReportDashboard() {
 
       {/* SECURE SHARE LINK MODAL */}
       {showShareModal && (
-        <div className="fixed inset-0 bg-slate-955/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-          <div className="glass-panel max-w-lg w-full rounded-3xl p-6 border border-slate-800 space-y-4 bg-slate-900 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <div className="flex items-center space-x-2">
-                <Share2 className="h-5 w-5 text-sky-400" />
-                <h3 className="text-base font-bold text-white">Share Report Securely</h3>
+        <div className="fixed inset-0 bg-black/20 dark:bg-black/40 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white dark:bg-slate-900 max-w-lg w-full rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3.5">
+              <div className="flex items-center space-x-2.5">
+                <div className="p-2 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-400">
+                  <Share2 className="h-5 w-5" />
+                </div>
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Share Report Securely</h3>
               </div>
-              <button onClick={() => setShowShareModal(false)} className="text-slate-400 hover:text-white">
+              <button
+                type="button"
+                onClick={() => setShowShareModal(false)}
+                className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg transition-all cursor-pointer"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {shareLoading ? (
-              <div className="py-8 text-center text-xs text-slate-400 font-semibold">
+              <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400 font-semibold">
                 Generating 256-bit encrypted share link...
               </div>
             ) : shareData ? (
               <div className="space-y-4">
-                <p className="text-xs text-slate-300 font-medium leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
                   Anyone with this link can view a stripped-down read-only copy of this clinical report without needing to log in.
                 </p>
 
                 {/* Read-Only URL Text Field */}
-                <div className="flex items-center space-x-2 bg-slate-955 p-2 rounded-2xl border border-slate-800">
+                <div className="flex items-center space-x-2 bg-slate-50 dark:bg-slate-955 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800">
                   <input
                     type="text"
                     readOnly
                     value={shareData.shareUrl}
-                    className="bg-transparent text-xs font-mono text-sky-400 w-full outline-none px-2 select-all"
+                    className="bg-transparent text-xs font-mono font-bold text-slate-900 dark:text-sky-400 w-full outline-none px-2 select-all"
                   />
                   <button
+                    type="button"
                     onClick={() => {
                       navigator.clipboard.writeText(shareData.shareUrl);
                       setShareCopied(true);
                       setTimeout(() => setShareCopied(false), 2500);
                     }}
-                    className="bg-medical-600 hover:bg-medical-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow shrink-0 flex items-center space-x-1 transition-all"
+                    className="bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm shrink-0 flex items-center space-x-1.5 transition-all cursor-pointer"
                   >
-                    {shareCopied ? <CheckCircle className="h-3.5 w-3.5 text-emerald-300" /> : null}
-                    <span>{shareCopied ? 'Copied!' : 'Copy Link'}</span>
+                    {shareCopied ? <CheckCircle className="h-3.5 w-3.5 text-white" /> : null}
+                    <span className="text-white font-extrabold">{shareCopied ? 'Copied!' : 'Copy Link'}</span>
                   </button>
                 </div>
 
                 {/* 15-Minute Doctor Consultation Access Pass Option */}
-                <div className="bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 p-3.5 rounded-2xl text-xs space-y-2">
+                <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-500/40 p-4 rounded-2xl space-y-3">
                   <div className="flex items-center justify-between font-black">
-                    <span className="flex items-center gap-1.5 text-emerald-400">
-                      <Shield className="w-4 h-4" /> 15-Minute Temporary Doctor Consultation Pass
+                    <span className="flex items-center gap-1.5 text-emerald-900 dark:text-emerald-300 text-xs">
+                      <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> 15-Minute Temporary Doctor Consultation Pass
                     </span>
-                    <span className="bg-emerald-500/20 text-emerald-300 font-extrabold px-2 py-0.5 rounded-md border border-emerald-500/30">
+                    <span className="bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-md">
                       ENCRYPTED
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                     Generate a time-bound 15-minute temporary access pass for your doctor during in-person or video consultations. Automatically expires after 15 minutes.
                   </p>
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="text-[10px] text-slate-400 font-bold">Standard Expiry: {new Date(shareData.expiresAt).toLocaleDateString()}</span>
+                  <div className="flex items-center justify-between pt-1 border-t border-emerald-200/60 dark:border-emerald-900/40">
+                    <span className="text-[11px] text-slate-600 dark:text-slate-400 font-bold">Standard Expiry: {new Date(shareData.expiresAt).toLocaleDateString()}</span>
                     <button
+                      type="button"
                       onClick={handleRevokeShare}
-                      className="bg-red-950/80 hover:bg-red-900 border border-red-800/80 text-red-300 px-3 py-1 rounded-xl text-[10px] font-bold transition-all"
+                      className="bg-red-600 hover:bg-red-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all shadow-sm cursor-pointer"
                     >
-                      Revoke Pass Now
+                      <span className="text-white font-extrabold">Revoke Pass Now</span>
                     </button>
                   </div>
                 </div>

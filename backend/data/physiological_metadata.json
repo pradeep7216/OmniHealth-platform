@@ -1,0 +1,55 @@
+{
+  "bestModelName": "Random Forest Classifier",
+  "bestValAccuracy": 94.83,
+  "datasetSamples": 6000,
+  "features": [
+    "age",
+    "gender_code",
+    "bmi",
+    "systolic_bp",
+    "diastolic_bp",
+    "fasting_glucose",
+    "body_temp",
+    "heart_rate",
+    "spo2",
+    "symptom_count",
+    "family_history_score"
+  ],
+  "targetClasses": [
+    "Critical",
+    "High",
+    "Low",
+    "Medium"
+  ],
+  "modelComparison": {
+    "Random Forest Classifier": {
+      "trainAccuracy": 99.48,
+      "valAccuracy": 94.5
+    },
+    "Extra Trees Classifier": {
+      "trainAccuracy": 98.73,
+      "valAccuracy": 88.58
+    },
+    "Gradient Boosting Classifier": {
+      "trainAccuracy": 97.96,
+      "valAccuracy": 94.83
+    },
+    "Logistic Regression": {
+      "trainAccuracy": 82.12,
+      "valAccuracy": 81.67
+    }
+  },
+  "featureImportances": {
+    "age": 2.23,
+    "gender_code": 0.44,
+    "bmi": 4.79,
+    "systolic_bp": 29.84,
+    "diastolic_bp": 34.21,
+    "fasting_glucose": 9.21,
+    "body_temp": 4.02,
+    "heart_rate": 5.53,
+    "spo2": 5.57,
+    "symptom_count": 2.36,
+    "family_history_score": 1.79
+  }
+}

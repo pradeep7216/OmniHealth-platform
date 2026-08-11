@@ -15,6 +15,7 @@ import CommunityForum from './pages/CommunityForum';
 import FindCareNearby from './pages/FindCareNearby';
 import SharedReportView from './pages/SharedReportView';
 import Notifications from './pages/Notifications';
+import BloodDonorNetwork from './components/BloodDonorNetwork';
 
 import { applyTheme } from './utils/theme';
 
@@ -37,9 +38,14 @@ const ProtectedRoute = ({ children }) => {
 };
 
 const PublicOnlyRoute = ({ children }) => {
-  const token = localStorage.getItem('token');
   const urlParams = new URLSearchParams(window.location.search);
-  const isPublicPreview = urlParams.get('public') === 'true' || urlParams.get('preview') === 'true';
+  const isPublicPreview = urlParams.get('public') === 'true' || urlParams.get('preview') === 'true' || urlParams.get('inspectMode') === 'logout';
+  if (urlParams.get('inspectMode') === 'logout') {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    return children;
+  }
+  const token = localStorage.getItem('token');
   if (token && !isPublicPreview) return <Navigate to="/dashboard" replace />;
   return children;
 };
@@ -75,6 +81,57 @@ export default function App() {
     };
   }, []);
 
+  // ── REAL-TIME ADMIN SYNC LISTENER ──
+  useEffect(() => {
+    let bc;
+    try {
+      bc = new BroadcastChannel('smart_health_sync_channel');
+      bc.onmessage = (e) => {
+        window.dispatchEvent(new CustomEvent('smart_health_data_sync', { detail: e.data }));
+      };
+    } catch {}
+
+    const handleMessage = (e) => {
+      if (e.data && (e.data.type === 'smart_health_admin_sync' || e.data.type === 'smart_health_sync_channel' || e.data.type === 'INSPECT_AS_USER' || e.data.type === 'INSPECT_LOGOUT')) {
+        window.dispatchEvent(new CustomEvent('smart_health_data_sync', { detail: e.data }));
+      }
+    };
+    window.addEventListener('message', handleMessage);
+
+    return () => {
+      if (bc) bc.close();
+      window.removeEventListener('message', handleMessage);
+    };
+  }, []);
+
+  // ── ADMIN INSPECTOR PATIENT PROFILE SWITCHING LISTENER ──
+  useEffect(() => {
+    const handleSyncMessage = (e) => {
+      const detail = e.detail || {};
+      if (detail.type === 'INSPECT_AS_USER' && detail.user) {
+        const inspectUser = detail.user;
+        const inspectToken = inspectUser.token || 'demo_inspector_token_' + Date.now();
+        localStorage.setItem('token', inspectToken);
+        localStorage.setItem('user', JSON.stringify(inspectUser));
+        window.location.href = '/dashboard';
+      } else if (detail.type === 'INSPECT_LOGOUT') {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+      }
+    };
+    window.addEventListener('smart_health_data_sync', handleSyncMessage);
+
+    // Also check query param ?inspectMode=logout
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('inspectMode') === 'logout') {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+    }
+
+    return () => window.removeEventListener('smart_health_data_sync', handleSyncMessage);
+  }, []);
+
   return (
     <Router>
       <NotificationProvider>
@@ -94,6 +151,7 @@ export default function App() {
               <Route path="/find-care" element={<ProtectedRoute><FindCareNearby /></ProtectedRoute>} />
               <Route path="/forum" element={<ProtectedRoute><CommunityForum /></ProtectedRoute>} />
               <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+              <Route path="/donors" element={<ProtectedRoute><BloodDonorNetwork /></ProtectedRoute>} />
               <Route path="/shared-report/:token" element={<SharedReportView />} />
 
               <Route path="*" element={<Navigate to="/" replace />} />

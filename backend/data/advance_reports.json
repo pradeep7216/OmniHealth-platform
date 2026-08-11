@@ -217,5 +217,528 @@
     ],
     "createdAt": "2026-07-25T01:06:15.299Z",
     "id": "9yr0wcgsl"
+  },
+  {
+    "symptoms": [
+      "pain_behind_the_eyes",
+      "blurred_and_distorted_vision",
+      "redness_of_eyes"
+    ],
+    "symptomCount": 3,
+    "topDisease": "Dengue",
+    "confidence": 17.3,
+    "topMatches": [
+      {
+        "disease": "Dengue",
+        "confidence": 17.3,
+        "precautions": [
+          "Drink papaya leaf juice",
+          "Avoid fatty spicy food",
+          "Keep mosquitos away",
+          "Keep hydrated"
+        ]
+      },
+      {
+        "disease": "Common Cold",
+        "confidence": 12.7,
+        "precautions": [
+          "Drink vitamin c rich drinks",
+          "Take vapour",
+          "Avoid cold food",
+          "Keep fever in check"
+        ]
+      },
+      {
+        "disease": "Migraine",
+        "confidence": 8.8,
+        "precautions": [
+          "Meditation",
+          "Reduce stress",
+          "Use poloroid glasses in sun",
+          "Consult doctor"
+        ]
+      }
+    ],
+    "createdAt": "2026-07-25T09:16:28.490Z",
+    "id": "bcvh3uci5"
+  },
+  {
+    "symptoms": [
+      "chest_pain",
+      "weight_loss",
+      "blood_in_sputum",
+      "chills"
+    ],
+    "symptomCount": 4,
+    "topDisease": "Tuberculosis",
+    "confidence": 20.1,
+    "topMatches": [
+      {
+        "disease": "Tuberculosis",
+        "confidence": 20.1,
+        "precautions": [
+          "Cover mouth",
+          "Consult doctor",
+          "Medication",
+          "Rest"
+        ]
+      },
+      {
+        "disease": "Jaundice",
+        "confidence": 13.6,
+        "precautions": [
+          "Drink plenty of water",
+          "Consume milk thistle",
+          "Eat fruits and high fiberous food",
+          "Medication"
+        ]
+      },
+      {
+        "disease": "Heart attack",
+        "confidence": 13,
+        "precautions": [
+          "Call ambulance",
+          "Chew or swallow asprin",
+          "Keep calm"
+        ]
+      }
+    ],
+    "createdAt": "2026-08-02T08:03:48.771Z",
+    "id": "vjga48ysk"
+  },
+  {
+    "symptoms": [
+      "excessive_hunger",
+      "increased_appetite",
+      "blurred_and_distorted_vision",
+      "redness_of_eyes"
+    ],
+    "symptomCount": 4,
+    "topDisease": "Diabetes",
+    "confidence": 29.7,
+    "topMatches": [
+      {
+        "disease": "Diabetes",
+        "confidence": 29.7,
+        "precautions": [
+          "Have balanced diet",
+          "Exercise",
+          "Consult doctor",
+          "Follow up"
+        ]
+      },
+      {
+        "disease": "Common Cold",
+        "confidence": 12.7,
+        "precautions": [
+          "Drink vitamin c rich drinks",
+          "Take vapour",
+          "Avoid cold food",
+          "Keep fever in check"
+        ]
+      },
+      {
+        "disease": "Migraine",
+        "confidence": 10.1,
+        "precautions": [
+          "Meditation",
+          "Reduce stress",
+          "Use poloroid glasses in sun",
+          "Consult doctor"
+        ]
+      }
+    ],
+    "createdAt": "2026-08-02T09:34:31.242Z",
+    "id": "ux4ezxtaf"
+  },
+  {
+    "symptoms": [
+      "fatigue",
+      "weight_gain",
+      "palpitations",
+      "high_fever",
+      "loss_of_smell",
+      "stomach_pain",
+      "chills",
+      "patches_in_throat",
+      "blurred_and_distorted_vision"
+    ],
+    "symptomCount": 9,
+    "topDisease": "Hypoglycemia",
+    "confidence": 12.1,
+    "topMatches": [
+      {
+        "disease": "Hypoglycemia",
+        "confidence": 12.1,
+        "precautions": [
+          "Lie down on side",
+          "Check in pulse",
+          "Drink sugary drinks",
+          "Consult doctor"
+        ]
+      },
+      {
+        "disease": "AIDS",
+        "confidence": 11.7,
+        "precautions": [
+          "Avoid open cuts",
+          "Wear ppe if possible",
+          "Consult doctor",
+          "Follow up"
+        ]
+      },
+      {
+        "disease": "Drug Reaction",
+        "confidence": 9.7,
+        "precautions": [
+          "Stop irritation",
+          "Consult nearest hospital",
+          "Stop taking drug",
+          "Follow up"
+        ]
+      }
+    ],
+    "createdAt": "2026-08-04T10:15:46.188Z",
+    "id": "aw2skjd4a"
+  },
+  {
+    "symptoms": [
+      "stomach_bleeding",
+      "nausea",
+      "unsteadiness",
+      "small_dents_in_nails",
+      "history_of_alcohol_consumption",
+      "blurred_and_distorted_vision"
+    ],
+    "symptomCount": 6,
+    "topDisease": "(vertigo) Paroymsal  Positional Vertigo",
+    "confidence": 22.3,
+    "topMatches": [
+      {
+        "disease": "(vertigo) Paroymsal  Positional Vertigo",
+        "confidence": 22.3,
+        "precautions": [
+          "Lie down",
+          "Avoid sudden change in body",
+          "Avoid abrupt head movment",
+          "Relax"
+        ]
+      },
+      {
+        "disease": "Hepatitis E",
+        "confidence": 17.4,
+        "precautions": [
+          "Stop alcohol consumption",
+          "Rest",
+          "Consult doctor",
+          "Medication"
+        ]
+      },
+      {
+        "disease": "Alcoholic hepatitis",
+        "confidence": 9.1,
+        "precautions": [
+          "Stop alcohol consumption",
+          "Consult doctor",
+          "Medication",
+          "Follow up"
+        ]
+      }
+    ],
+    "createdAt": "2026-08-05T05:11:40.441Z",
+    "id": "apn4ac12g"
+  },
+  {
+    "symptoms": [
+      "loss_of_appetite",
+      "dizziness",
+      "swollen_legs",
+      "blood_in_sputum",
+      "mucoid_sputum",
+      "altered_sensorium",
+      "muscle_wasting",
+      "mild_fever"
+    ],
+    "symptomCount": 8,
+    "topDisease": "Tuberculosis",
+    "confidence": 20.7,
+    "topMatches": [
+      {
+        "disease": "Tuberculosis",
+        "confidence": 20.7,
+        "precautions": [
+          "Cover mouth",
+          "Consult doctor",
+          "Medication",
+          "Rest"
+        ]
+      },
+      {
+        "disease": "Chicken pox",
+        "confidence": 13.4,
+        "precautions": [
+          "Use neem in bathing",
+          "Consume neem leaves",
+          "Take vaccine",
+          "Avoid public places"
+        ]
+      },
+      {
+        "disease": "hepatitis A",
+        "confidence": 10,
+        "precautions": [
+          "Consult nearest hospital",
+          "Wash hands through",
+          "Avoid fatty spicy food",
+          "Medication"
+        ]
+      }
+    ],
+    "createdAt": "2026-08-05T06:15:31.525Z",
+    "id": "h7ro9z3xd"
+  },
+  {
+    "symptoms": [
+      "weight_gain",
+      "muscle_weakness",
+      "shivering",
+      "acidity",
+      "depression",
+      "loss_of_balance",
+      "anxiety",
+      "headache",
+      "blackheads",
+      "muscle_pain",
+      "muscle_wasting",
+      "dehydration",
+      "drying_and_tingling_lips",
+      "belly_pain",
+      "fast_heart_rate",
+      "blurred_and_distorted_vision"
+    ],
+    "symptomCount": 16,
+    "topDisease": "Migraine",
+    "confidence": 18,
+    "topMatches": [
+      {
+        "disease": "Migraine",
+        "confidence": 18,
+        "precautions": [
+          "Meditation",
+          "Reduce stress",
+          "Use poloroid glasses in sun",
+          "Consult doctor"
+        ]
+      },
+      {
+        "disease": "Malaria",
+        "confidence": 12.8,
+        "precautions": [
+          "Consult nearest hospital",
+          "Avoid oily food",
+          "Avoid non veg food",
+          "Keep mosquitos out"
+        ]
+      },
+      {
+        "disease": "Hypoglycemia",
+        "confidence": 12,
+        "precautions": [
+          "Lie down on side",
+          "Check in pulse",
+          "Drink sugary drinks",
+          "Consult doctor"
+        ]
+      }
+    ],
+    "createdAt": "2026-08-05T06:33:58.467Z",
+    "id": "sdr2usj78"
+  },
+  {
+    "symptoms": [
+      "blood_in_sputum",
+      "high_fever",
+      "stomach_pain",
+      "weakness_of_one_body_side",
+      "dischromic_patches",
+      "skin_peeling",
+      "abnormal_menstruation",
+      "brittle_nails",
+      "yellowish_skin",
+      "palpitations",
+      "foul_smell_of_urine"
+    ],
+    "symptomCount": 11,
+    "topDisease": "Tuberculosis",
+    "confidence": 13.3,
+    "topMatches": [
+      {
+        "disease": "Tuberculosis",
+        "confidence": 13.3,
+        "precautions": [
+          "Cover mouth",
+          "Consult doctor",
+          "Medication",
+          "Rest"
+        ]
+      },
+      {
+        "disease": "Hyperthyroidism",
+        "confidence": 12.1,
+        "precautions": [
+          "Eat healthy",
+          "Massage",
+          "Use lemon balm",
+          "Take radioactive iodine treatment"
+        ]
+      },
+      {
+        "disease": "Hypothyroidism",
+        "confidence": 12,
+        "precautions": [
+          "Reduce stress",
+          "Exercise",
+          "Eat healthy",
+          "Get proper sleep"
+        ]
+      }
+    ],
+    "createdAt": "2026-08-07T04:50:10.974Z",
+    "id": "60iuqpa8c"
+  },
+  {
+    "symptoms": [
+      "polyuria",
+      "irregular_sugar_level",
+      "redness_of_eyes"
+    ],
+    "symptomCount": 3,
+    "topDisease": "Diabetes",
+    "confidence": 26.4,
+    "topMatches": [
+      {
+        "disease": "Diabetes",
+        "confidence": 26.4,
+        "precautions": [
+          "Have balanced diet",
+          "Exercise",
+          "Consult doctor",
+          "Follow up"
+        ]
+      },
+      {
+        "disease": "Common Cold",
+        "confidence": 11.3,
+        "precautions": [
+          "Drink vitamin c rich drinks",
+          "Take vapour",
+          "Avoid cold food",
+          "Keep fever in check"
+        ]
+      },
+      {
+        "disease": "Fungal infection",
+        "confidence": 5.3,
+        "precautions": [
+          "Bath twice",
+          "Use detol or neem in bathing water",
+          "Keep infected area dry",
+          "Use clean cloths"
+        ]
+      }
+    ],
+    "createdAt": "2026-08-07T04:52:48.897Z",
+    "id": "2303kdthr"
+  },
+  {
+    "symptoms": [
+      "high_fever",
+      "dizziness",
+      "abdominal_pain",
+      "acute_liver_failure",
+      "stomach_pain"
+    ],
+    "symptomCount": 5,
+    "topDisease": "Drug Reaction",
+    "confidence": 12.5,
+    "topMatches": [
+      {
+        "disease": "Drug Reaction",
+        "confidence": 12.5,
+        "precautions": [
+          "Stop irritation",
+          "Consult nearest hospital",
+          "Stop taking drug",
+          "Follow up"
+        ]
+      },
+      {
+        "disease": "GERD",
+        "confidence": 11.2,
+        "precautions": [
+          "Avoid fatty spicy food",
+          "Avoid lying down after eating",
+          "Maintain healthy weight",
+          "Exercise"
+        ]
+      },
+      {
+        "disease": "Hypertension",
+        "confidence": 10.6,
+        "precautions": [
+          "Meditation",
+          "Salt baths",
+          "Reduce stress",
+          "Get proper sleep"
+        ]
+      }
+    ],
+    "createdAt": "2026-08-07T05:06:02.949Z",
+    "id": "djwmi2q10"
+  },
+  {
+    "symptoms": [
+      "swollen_legs",
+      "swollen_extremeties",
+      "blurred_and_distorted_vision",
+      "redness_of_eyes"
+    ],
+    "symptomCount": 4,
+    "topDisease": "Hypothyroidism",
+    "confidence": 16.1,
+    "topMatches": [
+      {
+        "disease": "Hypothyroidism",
+        "confidence": 16.1,
+        "precautions": [
+          "Reduce stress",
+          "Exercise",
+          "Eat healthy",
+          "Get proper sleep"
+        ]
+      },
+      {
+        "disease": "Common Cold",
+        "confidence": 12,
+        "precautions": [
+          "Drink vitamin c rich drinks",
+          "Take vapour",
+          "Avoid cold food",
+          "Keep fever in check"
+        ]
+      },
+      {
+        "disease": "Varicose veins",
+        "confidence": 11.9,
+        "precautions": [
+          "Lie down flat and raise the leg high",
+          "Use oinments",
+          "Use vein compression",
+          "Dont stand still for long"
+        ]
+      }
+    ],
+    "createdAt": "2026-08-09T08:40:51.463Z",
+    "id": "ixp70mxxt"
   }
 ]

@@ -1,459 +1,814 @@
 [
   {
-    "adminId": "admin-1",
-    "action": "DELETE USER ACCOUNT",
-    "targetId": "qdozz1lvq",
-    "details": "Deleted account of email: ss123@gmail.com",
-    "timestamp": "2026-07-13T06:56:59.793Z",
-    "id": "pse41wdx0",
-    "createdAt": "2026-07-13T06:56:59.796Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-20T10:04:51.254Z",
-    "id": "zh42my3vl",
-    "createdAt": "2026-07-20T10:04:51.255Z"
-  },
-  {
-    "userId": "s0qsflnnv",
-    "action": "GOOGLE_SIGNUP",
-    "details": "New user registered via Google OAuth",
-    "timestamp": "2026-07-20T10:11:59.247Z",
-    "id": "ghvkjrhsi",
-    "createdAt": "2026-07-20T10:11:59.248Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-20T11:03:03.692Z",
-    "id": "c710th8x3",
-    "createdAt": "2026-07-20T11:03:03.695Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-20T11:38:03.428Z",
-    "id": "kftem3ax6",
-    "createdAt": "2026-07-20T11:38:03.430Z"
-  },
-  {
-    "userId": "7t54rfig5",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-20T11:43:06.514Z",
-    "id": "ei0fderur",
-    "createdAt": "2026-07-20T11:43:06.517Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-21T00:18:43.260Z",
-    "id": "h8z6wm7vz",
-    "createdAt": "2026-07-21T00:18:43.262Z"
-  },
-  {
-    "userId": "ccjubux61",
-    "action": "GOOGLE_SIGNUP",
-    "details": "New user registered via Google OAuth",
-    "timestamp": "2026-07-21T00:44:23.246Z",
-    "id": "fsi3eknuq",
-    "createdAt": "2026-07-21T00:44:23.247Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-21T01:35:05.419Z",
-    "id": "gqp49ff48",
-    "createdAt": "2026-07-21T01:35:05.422Z"
-  },
-  {
-    "userId": "uw7eyp5d0",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-21T01:46:56.447Z",
-    "id": "yiew3ug6m",
-    "createdAt": "2026-07-21T01:46:56.449Z"
-  },
-  {
-    "userId": "ninoq7o9o",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-21T01:47:32.206Z",
-    "id": "915eu5yis",
-    "createdAt": "2026-07-21T01:47:32.208Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-21T02:24:33.337Z",
-    "id": "38z04pxgr",
-    "createdAt": "2026-07-21T02:24:33.339Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-21T05:35:23.258Z",
-    "id": "j68jladyt",
-    "createdAt": "2026-07-21T05:35:23.259Z"
-  },
-  {
-    "userId": "kc3tzf0hc",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-21T05:39:33.242Z",
-    "id": "ohe4p6a4t",
-    "createdAt": "2026-07-21T05:39:33.244Z"
-  },
-  {
-    "userId": "ey8c9o61c",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-21T05:40:17.623Z",
-    "id": "vrxnpjtfu",
-    "createdAt": "2026-07-21T05:40:17.624Z"
-  },
-  {
-    "adminId": "admin-1",
-    "action": "TOGGLE_USER_STATUS",
-    "targetId": "bm4fhqpo0",
-    "details": "Changed account status to deactivated",
-    "timestamp": "2026-07-21T05:40:45.579Z",
-    "id": "tfsqxudrt",
-    "createdAt": "2026-07-21T05:40:45.580Z"
-  },
-  {
-    "adminId": "admin-1",
-    "action": "TOGGLE_USER_STATUS",
-    "targetId": "bm4fhqpo0",
-    "details": "Changed account status to active",
-    "timestamp": "2026-07-21T05:40:47.570Z",
-    "id": "krfh8kzul",
-    "createdAt": "2026-07-21T05:40:47.571Z"
-  },
-  {
-    "userId": "do50h2bdo",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-21T10:54:13.934Z",
-    "id": "r80k6zzql",
-    "createdAt": "2026-07-21T10:54:13.936Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-21T11:30:04.243Z",
-    "id": "gsx9k7roy",
-    "createdAt": "2026-07-21T11:30:04.245Z"
-  },
-  {
-    "userId": "blpxqj9fz",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-21T11:47:17.151Z",
-    "id": "5l793zan2",
-    "createdAt": "2026-07-21T11:47:17.153Z"
-  },
-  {
-    "userId": "blpxqj9fz",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-21T11:49:15.225Z",
-    "id": "g2jrxz3fu",
-    "createdAt": "2026-07-21T11:49:15.226Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-22T01:15:56.213Z",
-    "id": "f9x1ipimn",
-    "createdAt": "2026-07-22T01:15:56.214Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-22T01:46:56.422Z",
-    "id": "78qbv9vi3",
-    "createdAt": "2026-07-22T01:46:56.423Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-22T01:47:53.588Z",
-    "id": "9yxw105nd",
-    "createdAt": "2026-07-22T01:47:53.590Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-22T01:50:04.159Z",
-    "id": "48fgwonzr",
-    "createdAt": "2026-07-22T01:50:04.161Z"
-  },
-  {
-    "userId": "uxba9inak",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-22T01:54:00.997Z",
-    "id": "t47e7bskf",
-    "createdAt": "2026-07-22T01:54:00.998Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-22T02:11:02.625Z",
-    "id": "cvjt95f5p",
-    "createdAt": "2026-07-22T02:11:02.627Z"
-  },
-  {
-    "userId": "cwlcnj5wt",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-22T02:28:34.691Z",
-    "id": "1v1381tut",
-    "createdAt": "2026-07-22T02:28:34.694Z"
-  },
-  {
-    "userId": "blpxqj9fz",
-    "action": "PASSWORD_RESET",
-    "details": "Password reset via OTP",
-    "timestamp": "2026-07-22T03:14:05.950Z",
-    "id": "el5uxqrng",
-    "createdAt": "2026-07-22T03:14:05.954Z"
-  },
-  {
-    "adminId": "admin-1",
-    "action": "TOGGLE_USER_STATUS",
-    "targetId": "bm4fhqpo0",
-    "details": "Changed account status to deactivated",
-    "timestamp": "2026-07-22T03:29:28.046Z",
-    "id": "bdtfg4lzw",
-    "createdAt": "2026-07-22T03:29:28.046Z"
-  },
-  {
-    "adminId": "admin-1",
-    "action": "TOGGLE_USER_STATUS",
-    "targetId": "bm4fhqpo0",
-    "details": "Changed account status to active",
-    "timestamp": "2026-07-22T03:29:28.710Z",
-    "id": "ry1ilj31g",
-    "createdAt": "2026-07-22T03:29:28.711Z"
-  },
-  {
-    "userId": "rcsrxf2k6",
-    "action": "GOOGLE_SIGNUP",
-    "details": "New user registered via Google OAuth",
-    "timestamp": "2026-07-22T03:35:05.113Z",
-    "id": "d31z98zr1",
-    "createdAt": "2026-07-22T03:35:05.114Z"
-  },
-  {
-    "userId": "dcii55qft",
-    "action": "GOOGLE_SIGNUP",
-    "details": "New user registered via Google OAuth",
-    "timestamp": "2026-07-22T03:35:23.101Z",
-    "id": "n4av1i7ob",
-    "createdAt": "2026-07-22T03:35:23.101Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-22T03:39:56.162Z",
-    "id": "n9b9ylrmz",
-    "createdAt": "2026-07-22T03:39:56.165Z"
-  },
-  {
+    "id": "aud_1786450904935_my06w",
     "adminId": "admin-1",
     "action": "ADMIN_CONFIRM_PAYMENT",
-    "targetId": "ORD_1784542039532_MTDWU",
-    "details": "Confirmed payment order ORD_1784542039532_MTDWU of ₹250 for user king",
-    "timestamp": "2026-07-24T06:53:41.057Z",
-    "id": "o2j9emaq0",
-    "createdAt": "2026-07-24T06:53:41.058Z"
+    "targetId": "ORD_1786450900346_72VY6",
+    "details": "Confirmed payment order ORD_1786450900346_72VY6 of ₹250 for user steve",
+    "timestamp": "2026-08-11T12:21:44.935Z",
+    "createdAt": "2026-08-11T12:21:44.935Z"
   },
   {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-24T07:03:22.949Z",
-    "id": "ymofzmtbe",
-    "createdAt": "2026-07-24T07:03:22.950Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-24T07:12:01.904Z",
-    "id": "jzs1wbmq9",
-    "createdAt": "2026-07-24T07:12:01.905Z"
-  },
-  {
+    "id": "aud_1786450878810_xa9zd",
     "adminId": "admin-1",
     "action": "ADMIN_CONFIRM_PAYMENT",
-    "targetId": "ORD_1784877409071_DK4J4",
-    "details": "Confirmed payment order ORD_1784877409071_DK4J4 of ₹450 for user king",
-    "timestamp": "2026-07-24T07:21:48.892Z",
-    "id": "pfch87xbp",
-    "createdAt": "2026-07-24T07:21:48.893Z"
+    "targetId": "ORD_1786450853652_UYTCT",
+    "details": "Confirmed payment order ORD_1786450853652_UYTCT of ₹400 for user steve",
+    "timestamp": "2026-08-11T12:21:18.810Z",
+    "createdAt": "2026-08-11T12:21:18.810Z"
   },
   {
-    "userId": "bm4fhqpo0",
-    "action": "PASSWORD_RESET",
-    "details": "Password reset via OTP",
-    "timestamp": "2026-07-24T09:40:59.366Z",
-    "id": "yuk8wbysi",
-    "createdAt": "2026-07-24T09:40:59.367Z"
+    "id": "aud_1786450356440_2ym08",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "9ybdaxchh",
+    "details": "Removed error log 9ybdaxchh",
+    "timestamp": "2026-08-11T12:12:36.440Z",
+    "createdAt": "2026-08-11T12:12:36.440Z"
   },
   {
-    "userId": "cqch7tq39",
-    "action": "GOOGLE_SIGNUP",
-    "details": "New user registered via Google OAuth",
-    "timestamp": "2026-07-24T09:41:03.275Z",
-    "id": "6nf9cta9c",
-    "createdAt": "2026-07-24T09:41:03.276Z"
+    "id": "aud_1786450356433_rgapz",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "60tqmqjfs",
+    "details": "Removed error log 60tqmqjfs",
+    "timestamp": "2026-08-11T12:12:36.433Z",
+    "createdAt": "2026-08-11T12:12:36.433Z"
   },
   {
-    "userId": "f8vall2do",
-    "action": "GOOGLE_SIGNUP",
-    "details": "New user registered via Google OAuth",
-    "timestamp": "2026-07-24T09:41:16.734Z",
-    "id": "axi1yudjd",
-    "createdAt": "2026-07-24T09:41:16.735Z"
+    "id": "aud_1786450356424_tgtuh",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "woxtsffa2",
+    "details": "Removed error log woxtsffa2",
+    "timestamp": "2026-08-11T12:12:36.424Z",
+    "createdAt": "2026-08-11T12:12:36.424Z"
   },
   {
-    "userId": "bm4fhqpo0",
-    "action": "GOOGLE_LOGIN",
-    "details": "User logged in via Google OAuth",
-    "timestamp": "2026-07-24T09:43:53.023Z",
-    "id": "mgw9c2164",
-    "createdAt": "2026-07-24T09:43:53.025Z"
+    "id": "aud_1786450356417_t2cvm",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "yr1rg3ztz",
+    "details": "Removed error log yr1rg3ztz",
+    "timestamp": "2026-08-11T12:12:36.417Z",
+    "createdAt": "2026-08-11T12:12:36.417Z"
   },
   {
-    "userId": "3mp79ggh4",
-    "action": "GOOGLE_SIGNUP",
-    "details": "New user registered via Google OAuth",
-    "timestamp": "2026-07-24T09:45:42.138Z",
-    "id": "ceya37x0a",
-    "createdAt": "2026-07-24T09:45:42.139Z"
+    "id": "aud_1786450356395_7hei9",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "wwisbsmzf",
+    "details": "Removed error log wwisbsmzf",
+    "timestamp": "2026-08-11T12:12:36.395Z",
+    "createdAt": "2026-08-11T12:12:36.395Z"
   },
   {
-    "userId": "ztktbprvv",
-    "action": "SIGNUP",
-    "details": "New user registered",
-    "timestamp": "2026-07-24T09:52:02.679Z",
-    "id": "tlov4tbvr",
-    "createdAt": "2026-07-24T09:52:02.680Z"
+    "id": "aud_1786450356386_a89e5",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "he46vebtl",
+    "details": "Removed error log he46vebtl",
+    "timestamp": "2026-08-11T12:12:36.386Z",
+    "createdAt": "2026-08-11T12:12:36.386Z"
   },
   {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-24T09:59:51.451Z",
-    "id": "lfz52gmiz",
-    "createdAt": "2026-07-24T09:59:51.453Z"
+    "id": "aud_1786450356376_7hxz4",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "81tp20rzp",
+    "details": "Removed error log 81tp20rzp",
+    "timestamp": "2026-08-11T12:12:36.376Z",
+    "createdAt": "2026-08-11T12:12:36.376Z"
   },
   {
+    "id": "aud_1786450356364_98xpn",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "oq2yjzomu",
+    "details": "Removed error log oq2yjzomu",
+    "timestamp": "2026-08-11T12:12:36.364Z",
+    "createdAt": "2026-08-11T12:12:36.364Z"
+  },
+  {
+    "id": "aud_1786450356352_ubhb5",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "bs05q0h1x",
+    "details": "Removed error log bs05q0h1x",
+    "timestamp": "2026-08-11T12:12:36.352Z",
+    "createdAt": "2026-08-11T12:12:36.352Z"
+  },
+  {
+    "id": "aud_1786450356341_e0tz9",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "mt08vkm1c",
+    "details": "Removed error log mt08vkm1c",
+    "timestamp": "2026-08-11T12:12:36.341Z",
+    "createdAt": "2026-08-11T12:12:36.341Z"
+  },
+  {
+    "id": "aud_1786450356333_8jw9m",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "26ij1or0v",
+    "details": "Removed error log 26ij1or0v",
+    "timestamp": "2026-08-11T12:12:36.333Z",
+    "createdAt": "2026-08-11T12:12:36.333Z"
+  },
+  {
+    "id": "aud_1786450356321_wcuf8",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "fzjjtt7jo",
+    "details": "Removed error log fzjjtt7jo",
+    "timestamp": "2026-08-11T12:12:36.321Z",
+    "createdAt": "2026-08-11T12:12:36.321Z"
+  },
+  {
+    "id": "aud_1786450356314_3vj1g",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "4a9gkcwrm",
+    "details": "Removed error log 4a9gkcwrm",
+    "timestamp": "2026-08-11T12:12:36.314Z",
+    "createdAt": "2026-08-11T12:12:36.314Z"
+  },
+  {
+    "id": "aud_1786450356307_bqllk",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "1kpfz6ydn",
+    "details": "Removed error log 1kpfz6ydn",
+    "timestamp": "2026-08-11T12:12:36.307Z",
+    "createdAt": "2026-08-11T12:12:36.307Z"
+  },
+  {
+    "id": "aud_1786450356300_r7ywl",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "ft8skr2xq",
+    "details": "Removed error log ft8skr2xq",
+    "timestamp": "2026-08-11T12:12:36.300Z",
+    "createdAt": "2026-08-11T12:12:36.300Z"
+  },
+  {
+    "id": "aud_1786450356291_n1gkl",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "hqtsmcx4k",
+    "details": "Removed error log hqtsmcx4k",
+    "timestamp": "2026-08-11T12:12:36.291Z",
+    "createdAt": "2026-08-11T12:12:36.291Z"
+  },
+  {
+    "id": "aud_1786450356285_uvhig",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "j6em5p686",
+    "details": "Removed error log j6em5p686",
+    "timestamp": "2026-08-11T12:12:36.285Z",
+    "createdAt": "2026-08-11T12:12:36.285Z"
+  },
+  {
+    "id": "aud_1786450356278_qiyjc",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "uw5o0o9rj",
+    "details": "Removed error log uw5o0o9rj",
+    "timestamp": "2026-08-11T12:12:36.278Z",
+    "createdAt": "2026-08-11T12:12:36.278Z"
+  },
+  {
+    "id": "aud_1786450356272_j0ir7",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "ao0csrf3u",
+    "details": "Removed error log ao0csrf3u",
+    "timestamp": "2026-08-11T12:12:36.272Z",
+    "createdAt": "2026-08-11T12:12:36.272Z"
+  },
+  {
+    "id": "aud_1786450356267_39xnq",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "cyr5xk9xg",
+    "details": "Removed error log cyr5xk9xg",
+    "timestamp": "2026-08-11T12:12:36.267Z",
+    "createdAt": "2026-08-11T12:12:36.267Z"
+  },
+  {
+    "id": "aud_1786450356259_3gudb",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "x3zdrxacz",
+    "details": "Removed error log x3zdrxacz",
+    "timestamp": "2026-08-11T12:12:36.259Z",
+    "createdAt": "2026-08-11T12:12:36.259Z"
+  },
+  {
+    "id": "aud_1786450356251_rpkwg",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "y9hb9xr6b",
+    "details": "Removed error log y9hb9xr6b",
+    "timestamp": "2026-08-11T12:12:36.251Z",
+    "createdAt": "2026-08-11T12:12:36.251Z"
+  },
+  {
+    "id": "aud_1786450356243_wzj5u",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "dnemoi1fc",
+    "details": "Removed error log dnemoi1fc",
+    "timestamp": "2026-08-11T12:12:36.243Z",
+    "createdAt": "2026-08-11T12:12:36.243Z"
+  },
+  {
+    "id": "aud_1786450356237_fvz4y",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "rebnvtkwp",
+    "details": "Removed error log rebnvtkwp",
+    "timestamp": "2026-08-11T12:12:36.237Z",
+    "createdAt": "2026-08-11T12:12:36.237Z"
+  },
+  {
+    "id": "aud_1786450356230_gdeuj",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "6nv8k5y62",
+    "details": "Removed error log 6nv8k5y62",
+    "timestamp": "2026-08-11T12:12:36.230Z",
+    "createdAt": "2026-08-11T12:12:36.230Z"
+  },
+  {
+    "id": "aud_1786450356225_csztn",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "shk011dyd",
+    "details": "Removed error log shk011dyd",
+    "timestamp": "2026-08-11T12:12:36.225Z",
+    "createdAt": "2026-08-11T12:12:36.225Z"
+  },
+  {
+    "id": "aud_1786450356219_ubasd",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "we1gmy7wi",
+    "details": "Removed error log we1gmy7wi",
+    "timestamp": "2026-08-11T12:12:36.219Z",
+    "createdAt": "2026-08-11T12:12:36.219Z"
+  },
+  {
+    "id": "aud_1786450356211_glo4k",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "cc442juxj",
+    "details": "Removed error log cc442juxj",
+    "timestamp": "2026-08-11T12:12:36.211Z",
+    "createdAt": "2026-08-11T12:12:36.211Z"
+  },
+  {
+    "id": "aud_1786450356204_dd1oj",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "nh6ruq99p",
+    "details": "Removed error log nh6ruq99p",
+    "timestamp": "2026-08-11T12:12:36.204Z",
+    "createdAt": "2026-08-11T12:12:36.204Z"
+  },
+  {
+    "id": "aud_1786450356198_igw6f",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "cbl7tsj1s",
+    "details": "Removed error log cbl7tsj1s",
+    "timestamp": "2026-08-11T12:12:36.198Z",
+    "createdAt": "2026-08-11T12:12:36.198Z"
+  },
+  {
+    "id": "aud_1786450356193_7hxzy",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "27k486q46",
+    "details": "Removed error log 27k486q46",
+    "timestamp": "2026-08-11T12:12:36.193Z",
+    "createdAt": "2026-08-11T12:12:36.193Z"
+  },
+  {
+    "id": "aud_1786450356187_3ottn",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "5z1c3czhw",
+    "details": "Removed error log 5z1c3czhw",
+    "timestamp": "2026-08-11T12:12:36.187Z",
+    "createdAt": "2026-08-11T12:12:36.187Z"
+  },
+  {
+    "id": "aud_1786450356181_zwch8",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "nqnu6zq03",
+    "details": "Removed error log nqnu6zq03",
+    "timestamp": "2026-08-11T12:12:36.181Z",
+    "createdAt": "2026-08-11T12:12:36.181Z"
+  },
+  {
+    "id": "aud_1786450356175_dn3z3",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "u4ks7izlw",
+    "details": "Removed error log u4ks7izlw",
+    "timestamp": "2026-08-11T12:12:36.175Z",
+    "createdAt": "2026-08-11T12:12:36.175Z"
+  },
+  {
+    "id": "aud_1786450356169_getgl",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "m44c5d3qz",
+    "details": "Removed error log m44c5d3qz",
+    "timestamp": "2026-08-11T12:12:36.169Z",
+    "createdAt": "2026-08-11T12:12:36.169Z"
+  },
+  {
+    "id": "aud_1786450356161_7b2u5",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "6cg984jzc",
+    "details": "Removed error log 6cg984jzc",
+    "timestamp": "2026-08-11T12:12:36.161Z",
+    "createdAt": "2026-08-11T12:12:36.161Z"
+  },
+  {
+    "id": "aud_1786450356155_p5p61",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "zp9ohgu3r",
+    "details": "Removed error log zp9ohgu3r",
+    "timestamp": "2026-08-11T12:12:36.155Z",
+    "createdAt": "2026-08-11T12:12:36.155Z"
+  },
+  {
+    "id": "aud_1786450356147_k4r6c",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "e3g4aiomd",
+    "details": "Removed error log e3g4aiomd",
+    "timestamp": "2026-08-11T12:12:36.147Z",
+    "createdAt": "2026-08-11T12:12:36.147Z"
+  },
+  {
+    "id": "aud_1786450356141_joou6",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "xrnn06jna",
+    "details": "Removed error log xrnn06jna",
+    "timestamp": "2026-08-11T12:12:36.141Z",
+    "createdAt": "2026-08-11T12:12:36.141Z"
+  },
+  {
+    "id": "aud_1786450356137_q3rth",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "e2er83zoo",
+    "details": "Removed error log e2er83zoo",
+    "timestamp": "2026-08-11T12:12:36.137Z",
+    "createdAt": "2026-08-11T12:12:36.137Z"
+  },
+  {
+    "id": "aud_1786450356128_f2wjh",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "gmqvgaju8",
+    "details": "Removed error log gmqvgaju8",
+    "timestamp": "2026-08-11T12:12:36.128Z",
+    "createdAt": "2026-08-11T12:12:36.128Z"
+  },
+  {
+    "id": "aud_1786450356121_u5xf7",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "bs3iuywlc",
+    "details": "Removed error log bs3iuywlc",
+    "timestamp": "2026-08-11T12:12:36.121Z",
+    "createdAt": "2026-08-11T12:12:36.121Z"
+  },
+  {
+    "id": "aud_1786450356116_6zuif",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "1o06jpaxr",
+    "details": "Removed error log 1o06jpaxr",
+    "timestamp": "2026-08-11T12:12:36.116Z",
+    "createdAt": "2026-08-11T12:12:36.116Z"
+  },
+  {
+    "id": "aud_1786450356109_jfj3h",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "kz4pltu4s",
+    "details": "Removed error log kz4pltu4s",
+    "timestamp": "2026-08-11T12:12:36.109Z",
+    "createdAt": "2026-08-11T12:12:36.109Z"
+  },
+  {
+    "id": "aud_1786450356103_7wq34",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "85v6n9487",
+    "details": "Removed error log 85v6n9487",
+    "timestamp": "2026-08-11T12:12:36.103Z",
+    "createdAt": "2026-08-11T12:12:36.103Z"
+  },
+  {
+    "id": "aud_1786450356097_fl48h",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "uagq71rab",
+    "details": "Removed error log uagq71rab",
+    "timestamp": "2026-08-11T12:12:36.097Z",
+    "createdAt": "2026-08-11T12:12:36.097Z"
+  },
+  {
+    "id": "aud_1786450356088_xgnng",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "5ef1absd7",
+    "details": "Removed error log 5ef1absd7",
+    "timestamp": "2026-08-11T12:12:36.088Z",
+    "createdAt": "2026-08-11T12:12:36.088Z"
+  },
+  {
+    "id": "aud_1786450356084_xrvy4",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "7fy19dirf",
+    "details": "Removed error log 7fy19dirf",
+    "timestamp": "2026-08-11T12:12:36.084Z",
+    "createdAt": "2026-08-11T12:12:36.084Z"
+  },
+  {
+    "id": "aud_1786450356079_ya9va",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "eq1nmurgl",
+    "details": "Removed error log eq1nmurgl",
+    "timestamp": "2026-08-11T12:12:36.079Z",
+    "createdAt": "2026-08-11T12:12:36.079Z"
+  },
+  {
+    "id": "aud_1786450356071_3ikym",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "8rphmaoim",
+    "details": "Removed error log 8rphmaoim",
+    "timestamp": "2026-08-11T12:12:36.071Z",
+    "createdAt": "2026-08-11T12:12:36.071Z"
+  },
+  {
+    "id": "aud_1786450356064_ag354",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "g7d2lyoze",
+    "details": "Removed error log g7d2lyoze",
+    "timestamp": "2026-08-11T12:12:36.064Z",
+    "createdAt": "2026-08-11T12:12:36.064Z"
+  },
+  {
+    "id": "aud_1786450356058_bvisc",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "dhmcgonfs",
+    "details": "Removed error log dhmcgonfs",
+    "timestamp": "2026-08-11T12:12:36.058Z",
+    "createdAt": "2026-08-11T12:12:36.058Z"
+  },
+  {
+    "id": "aud_1786450356051_yjmeg",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "gao9kpm34",
+    "details": "Removed error log gao9kpm34",
+    "timestamp": "2026-08-11T12:12:36.051Z",
+    "createdAt": "2026-08-11T12:12:36.051Z"
+  },
+  {
+    "id": "aud_1786450356045_qwbbe",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "75brkdkrz",
+    "details": "Removed error log 75brkdkrz",
+    "timestamp": "2026-08-11T12:12:36.045Z",
+    "createdAt": "2026-08-11T12:12:36.046Z"
+  },
+  {
+    "id": "aud_1786450356037_9mq0u",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "hmnfqg2x5",
+    "details": "Removed error log hmnfqg2x5",
+    "timestamp": "2026-08-11T12:12:36.037Z",
+    "createdAt": "2026-08-11T12:12:36.037Z"
+  },
+  {
+    "id": "aud_1786450356029_05e0d",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "nio8zlajb",
+    "details": "Removed error log nio8zlajb",
+    "timestamp": "2026-08-11T12:12:36.029Z",
+    "createdAt": "2026-08-11T12:12:36.029Z"
+  },
+  {
+    "id": "aud_1786450356020_hlglo",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "wpxwvctb0",
+    "details": "Removed error log wpxwvctb0",
+    "timestamp": "2026-08-11T12:12:36.020Z",
+    "createdAt": "2026-08-11T12:12:36.020Z"
+  },
+  {
+    "id": "aud_1786450356010_zfgwn",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "33e8asbxr",
+    "details": "Removed error log 33e8asbxr",
+    "timestamp": "2026-08-11T12:12:36.010Z",
+    "createdAt": "2026-08-11T12:12:36.010Z"
+  },
+  {
+    "id": "aud_1786450356004_56fgh",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "kz5avwdqb",
+    "details": "Removed error log kz5avwdqb",
+    "timestamp": "2026-08-11T12:12:36.004Z",
+    "createdAt": "2026-08-11T12:12:36.004Z"
+  },
+  {
+    "id": "aud_1786450355997_lvnrq",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "ck4ipes7j",
+    "details": "Removed error log ck4ipes7j",
+    "timestamp": "2026-08-11T12:12:35.997Z",
+    "createdAt": "2026-08-11T12:12:35.997Z"
+  },
+  {
+    "id": "aud_1786450355989_f157c",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "zs5m68mud",
+    "details": "Removed error log zs5m68mud",
+    "timestamp": "2026-08-11T12:12:35.989Z",
+    "createdAt": "2026-08-11T12:12:35.989Z"
+  },
+  {
+    "id": "aud_1786450355981_23721",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "ezn35chur",
+    "details": "Removed error log ezn35chur",
+    "timestamp": "2026-08-11T12:12:35.981Z",
+    "createdAt": "2026-08-11T12:12:35.981Z"
+  },
+  {
+    "id": "aud_1786450355969_rdajk",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "41r6ptfh0",
+    "details": "Removed error log 41r6ptfh0",
+    "timestamp": "2026-08-11T12:12:35.969Z",
+    "createdAt": "2026-08-11T12:12:35.970Z"
+  },
+  {
+    "id": "aud_1786450355962_e3x5w",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "hydccdxbt",
+    "details": "Removed error log hydccdxbt",
+    "timestamp": "2026-08-11T12:12:35.962Z",
+    "createdAt": "2026-08-11T12:12:35.962Z"
+  },
+  {
+    "id": "aud_1786450355955_0h6xp",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "c2vlmxv5q",
+    "details": "Removed error log c2vlmxv5q",
+    "timestamp": "2026-08-11T12:12:35.955Z",
+    "createdAt": "2026-08-11T12:12:35.955Z"
+  },
+  {
+    "id": "aud_1786450355947_52us0",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "3q5vu69k5",
+    "details": "Removed error log 3q5vu69k5",
+    "timestamp": "2026-08-11T12:12:35.947Z",
+    "createdAt": "2026-08-11T12:12:35.947Z"
+  },
+  {
+    "id": "aud_1786450355938_zzaam",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "vrupcnigy",
+    "details": "Removed error log vrupcnigy",
+    "timestamp": "2026-08-11T12:12:35.938Z",
+    "createdAt": "2026-08-11T12:12:35.938Z"
+  },
+  {
+    "id": "aud_1786450355928_f5zao",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "x2d0tp6o7",
+    "details": "Removed error log x2d0tp6o7",
+    "timestamp": "2026-08-11T12:12:35.928Z",
+    "createdAt": "2026-08-11T12:12:35.928Z"
+  },
+  {
+    "id": "aud_1786450355920_ypi1r",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "01dvqwvpl",
+    "details": "Removed error log 01dvqwvpl",
+    "timestamp": "2026-08-11T12:12:35.920Z",
+    "createdAt": "2026-08-11T12:12:35.920Z"
+  },
+  {
+    "id": "aud_1786450355909_jjrk5",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "1iozesqub",
+    "details": "Removed error log 1iozesqub",
+    "timestamp": "2026-08-11T12:12:35.909Z",
+    "createdAt": "2026-08-11T12:12:35.909Z"
+  },
+  {
+    "id": "aud_1786450355897_u6qjs",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "sgvcesbed",
+    "details": "Removed error log sgvcesbed",
+    "timestamp": "2026-08-11T12:12:35.897Z",
+    "createdAt": "2026-08-11T12:12:35.897Z"
+  },
+  {
+    "id": "aud_1786450355889_flx1s",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "fvz2lwvh5",
+    "details": "Removed error log fvz2lwvh5",
+    "timestamp": "2026-08-11T12:12:35.889Z",
+    "createdAt": "2026-08-11T12:12:35.889Z"
+  },
+  {
+    "id": "aud_1786450355879_ta69y",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "pec3rit1d",
+    "details": "Removed error log pec3rit1d",
+    "timestamp": "2026-08-11T12:12:35.879Z",
+    "createdAt": "2026-08-11T12:12:35.879Z"
+  },
+  {
+    "id": "aud_1786450355872_lu6zp",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "mjbi5nd42",
+    "details": "Removed error log mjbi5nd42",
+    "timestamp": "2026-08-11T12:12:35.872Z",
+    "createdAt": "2026-08-11T12:12:35.872Z"
+  },
+  {
+    "id": "aud_1786450355865_fcrnn",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "24wzn0153",
+    "details": "Removed error log 24wzn0153",
+    "timestamp": "2026-08-11T12:12:35.865Z",
+    "createdAt": "2026-08-11T12:12:35.865Z"
+  },
+  {
+    "id": "aud_1786450355857_i4pf6",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "e5u0i685l",
+    "details": "Removed error log e5u0i685l",
+    "timestamp": "2026-08-11T12:12:35.857Z",
+    "createdAt": "2026-08-11T12:12:35.857Z"
+  },
+  {
+    "id": "aud_1786450355802_ub83o",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "9cn0orufe",
+    "details": "Removed error log 9cn0orufe",
+    "timestamp": "2026-08-11T12:12:35.802Z",
+    "createdAt": "2026-08-11T12:12:35.802Z"
+  },
+  {
+    "id": "aud_1786450355788_tnefu",
+    "adminId": "admin-1",
+    "action": "RESOLVE_WEBSITE_ERROR",
+    "targetId": "fwi3axve7",
+    "details": "Removed error log fwi3axve7",
+    "timestamp": "2026-08-11T12:12:35.788Z",
+    "createdAt": "2026-08-11T12:12:35.788Z"
+  },
+  {
+    "id": "aud_1786368381566_gxuqi",
     "adminId": "admin-1",
     "action": "ADMIN_CONFIRM_PAYMENT",
-    "targetId": "ORD_1784887257934_MV07A",
-    "details": "Confirmed payment order ORD_1784887257934_MV07A of ₹250 for user king",
-    "timestamp": "2026-07-24T10:01:50.058Z",
-    "id": "l6dnnnomo",
-    "createdAt": "2026-07-24T10:01:50.060Z"
+    "targetId": "ORD_1786368367461_QTY5P",
+    "details": "Confirmed payment order ORD_1786368367461_QTY5P of ₹400 for user jjhhk",
+    "timestamp": "2026-08-10T13:26:21.566Z",
+    "createdAt": "2026-08-10T13:26:21.566Z"
   },
   {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-24T10:54:08.356Z",
-    "id": "ot6d0knim",
-    "createdAt": "2026-07-24T10:54:08.358Z"
-  },
-  {
+    "id": "aud_1786368173258_mk1e2",
     "adminId": "admin-1",
     "action": "ADMIN_CONFIRM_PAYMENT",
-    "targetId": "ORD_1784890459408_OLI2U",
-    "details": "Confirmed payment order ORD_1784890459408_OLI2U of ₹250 for user king",
-    "timestamp": "2026-07-24T10:54:33.450Z",
-    "id": "qhgotyb0h",
-    "createdAt": "2026-07-24T10:54:33.451Z"
+    "targetId": "ORD_1786368165031_V8FJP",
+    "details": "Confirmed payment order ORD_1786368165031_V8FJP of ₹400 for user undefined",
+    "timestamp": "2026-08-10T13:22:53.258Z",
+    "createdAt": "2026-08-10T13:22:53.258Z"
   },
   {
-    "userId": "3mp79ggh4",
+    "id": "aud_1786368137996_2th87",
+    "adminId": "admin-1",
+    "action": "ADMIN_CONFIRM_PAYMENT",
+    "targetId": "ORD_1786368122355_Q9FXU",
+    "details": "Confirmed payment order ORD_1786368122355_Q9FXU of ₹450 for user undefined",
+    "timestamp": "2026-08-10T13:22:17.996Z",
+    "createdAt": "2026-08-10T13:22:17.996Z"
+  },
+  {
+    "id": "aud_1786368015860_3y47q",
+    "adminId": "admin-1",
+    "action": "ADMIN_CONFIRM_PAYMENT",
+    "targetId": "ORD_1786368005120_TV5F7",
+    "details": "Confirmed payment order ORD_1786368005120_TV5F7 of ₹450 for user jjhhk",
+    "timestamp": "2026-08-10T13:20:15.860Z",
+    "createdAt": "2026-08-10T13:20:15.860Z"
+  },
+  {
+    "id": "aud_1786368004412_7pq6q",
+    "adminId": "admin-1",
+    "action": "ADMIN_CONFIRM_PAYMENT",
+    "targetId": "ORD_1786367986311_YCBHL",
+    "details": "Confirmed payment order ORD_1786367986311_YCBHL of ₹450 for user jjhhk",
+    "timestamp": "2026-08-10T13:20:04.412Z",
+    "createdAt": "2026-08-10T13:20:04.412Z"
+  },
+  {
+    "userId": "5rr51reiu",
+    "action": "USER_SIGNUP",
+    "details": "New patient registered: RAJU (raju12@gmail.com)",
+    "timestamp": "2026-08-10T12:53:35.170Z",
+    "id": "5fap9ol43",
+    "createdAt": "2026-08-10T12:53:35.170Z"
+  },
+  {
+    "userId": "wmpp6dhoc",
+    "action": "USER_SIGNUP",
+    "details": "New patient registered: jjhhk (ffyvuih@gmail.com)",
+    "timestamp": "2026-08-10T13:19:13.269Z",
+    "id": "5ppv8q5kw",
+    "createdAt": "2026-08-10T13:19:13.269Z"
+  },
+  {
     "action": "GOOGLE_LOGIN",
     "details": "User logged in via Google OAuth",
-    "timestamp": "2026-07-24T10:55:13.117Z",
-    "id": "ngl2w8rww",
-    "createdAt": "2026-07-24T10:55:13.119Z"
+    "timestamp": "2026-08-10T13:21:55.212Z",
+    "id": "rs9jxdlue",
+    "createdAt": "2026-08-10T13:21:55.212Z"
   },
   {
-    "userId": "3mp79ggh4",
-    "action": "GOOGLE_LOGIN",
-    "details": "User logged in via Google OAuth",
-    "timestamp": "2026-07-24T10:56:09.160Z",
-    "id": "x4ih0j1o7",
-    "createdAt": "2026-07-24T10:56:09.161Z"
+    "userId": "qwv8eg4wc",
+    "action": "USER_SIGNUP",
+    "details": "New patient registered: steve (steve21@gmail.com)",
+    "timestamp": "2026-08-11T07:13:08.999Z",
+    "id": "0gel0x9u8",
+    "createdAt": "2026-08-11T07:13:08.999Z"
   },
   {
-    "userId": "bm4fhqpo0",
-    "action": "GOOGLE_LOGIN",
-    "details": "User logged in via Google OAuth",
-    "timestamp": "2026-07-24T13:28:29.424Z",
-    "id": "b3h8kq91f",
-    "createdAt": "2026-07-24T13:28:29.426Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "PASSWORD_RESET",
-    "details": "Password reset via OTP",
-    "timestamp": "2026-07-25T00:27:50.076Z",
-    "id": "vpmwte3b9",
-    "createdAt": "2026-07-25T00:27:50.077Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
+    "userId": "qwv8eg4wc",
     "action": "LOGIN",
     "details": "User logged in successfully",
-    "timestamp": "2026-07-25T00:28:01.074Z",
-    "id": "h05lrhboy",
-    "createdAt": "2026-07-25T00:28:01.075Z"
+    "timestamp": "2026-08-11T12:13:01.666Z",
+    "id": "n3m7ac7ud",
+    "createdAt": "2026-08-11T12:13:01.666Z"
   },
   {
-    "userId": "bm4fhqpo0",
-    "action": "PASSWORD_RESET",
-    "details": "Password reset via OTP",
-    "timestamp": "2026-07-25T00:31:05.693Z",
-    "id": "o86jnrhbh",
-    "createdAt": "2026-07-25T00:31:05.694Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
+    "userId": "qwv8eg4wc",
     "action": "LOGIN",
     "details": "User logged in successfully",
-    "timestamp": "2026-07-25T00:31:17.042Z",
-    "id": "l22jynog6",
-    "createdAt": "2026-07-25T00:31:17.043Z"
-  },
-  {
-    "userId": "bm4fhqpo0",
-    "action": "LOGIN",
-    "details": "User logged in successfully",
-    "timestamp": "2026-07-25T01:46:54.656Z",
-    "id": "kl49mzf87",
-    "createdAt": "2026-07-25T01:46:54.656Z"
+    "timestamp": "2026-08-11T12:13:57.823Z",
+    "id": "uu097mfb2",
+    "createdAt": "2026-08-11T12:13:57.823Z"
   }
 ]
